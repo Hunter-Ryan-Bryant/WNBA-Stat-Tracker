@@ -1,0 +1,15 @@
+# Production: connection details come from environment variables
+# (wired from the managed database in render.yaml).
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+  docker:
+    compose:
+      enabled: false
+
+server:
+  port: ${PORT:8080}

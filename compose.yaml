@@ -1,0 +1,22 @@
+# Local development database.
+# The backend starts this automatically on `./mvnw spring-boot:run` (spring-boot-docker-compose),
+# or run it yourself with `docker compose up -d`.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: wnba
+      POSTGRES_USER: wnba
+      POSTGRES_PASSWORD: wnba
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wnba -d wnba"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

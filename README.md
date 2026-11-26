@@ -29,13 +29,24 @@ docs/       Data format, architecture notes, ADRs (coming soon)
 
 ## Running locally
 
+**Prerequisites:** JDK 25+ and Docker (Docker Desktop on Windows/macOS).
+
 ```bash
 cd backend
-./mvnw test
+./mvnw spring-boot:run    # starts Postgres from compose.yaml automatically, then the API on :8080
+curl localhost:8080/actuator/health
 ```
 
-Full local setup (Docker Compose Postgres plus the frontend) will be documented
-here as those pieces land.
+```bash
+cd backend
+./mvnw verify             # unit + Testcontainers integration tests, ArchUnit rules, coverage report
+./mvnw spring-boot:test-run   # run the API against a throwaway Testcontainers database
+```
+
+The dev database keeps running between restarts; stop it with `docker compose down`
+from the repo root (add `-v` to wipe its data).
+
+Frontend setup will be documented here when it lands.
 
 ## License
 

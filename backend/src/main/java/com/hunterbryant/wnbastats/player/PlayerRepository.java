@@ -1,7 +1,9 @@
-package com.hunterbryant.wnbastats.repository;
+package com.hunterbryant.wnbastats.player;
 
-import com.hunterbryant.wnbastats.model.Player;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface PlayerRepository extends JpaRepository<Player, Long> {
+
+    Optional<Player> findBySlug(String slug);
 }

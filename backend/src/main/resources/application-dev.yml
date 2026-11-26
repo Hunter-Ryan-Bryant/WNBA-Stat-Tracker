@@ -1,0 +1,14 @@
+# Local development: Postgres from the repo-root compose.yaml, started automatically.
+spring:
+  docker:
+    compose:
+      file: ../compose.yaml
+      lifecycle-management: start-only   # keep the DB running between restarts
+  jpa:
+    properties:
+      hibernate:
+        format_sql: true
+
+logging:
+  level:
+    com.hunterbryant.wnbastats: debug
