@@ -11,21 +11,14 @@
 	<groupId>com.hunterbryant</groupId>
 	<artifactId>wnba-stats</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description>Full-stack WNBA player statistics platform (Spring Boot REST API)</description>
-	<url/>
+	<name>wnba-stats</name>
+	<description>REST API for a multi-league sports statistics platform, launching with the WNBA</description>
 	<licenses>
-		<license/>
+		<license>
+			<name>MIT License</name>
+			<url>https://opensource.org/licenses/MIT</url>
+		</license>
 	</licenses>
-	<developers>
-		<developer/>
-	</developers>
-	<scm>
-		<connection/>
-		<developerConnection/>
-		<tag/>
-		<url/>
-	</scm>
 	<properties>
 		<java.version>17</java.version>
 	</properties>
