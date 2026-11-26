@@ -65,6 +65,10 @@ public class League extends BaseEntity {
         this.seasonTypes.addAll(seasonTypes);
     }
 
+    public void markDefault(boolean defaultLeague) {
+        this.defaultLeague = defaultLeague;
+    }
+
     public String getCode() {
         return code;
     }

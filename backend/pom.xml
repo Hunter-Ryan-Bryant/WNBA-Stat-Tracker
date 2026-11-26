@@ -23,6 +23,7 @@
 	<properties>
 		<java.version>25</java.version>
 		<archunit.version>1.4.1</archunit.version>
+		<commons-csv.version>1.14.1</commons-csv.version>
 		<jacoco.version>0.8.14</jacoco.version>
 		<!-- Populated by JaCoCo's prepare-agent; declared empty so @{argLine} resolves when JaCoCo is skipped. -->
 		<argLine/>
@@ -60,6 +61,13 @@
 			<groupId>org.postgresql</groupId>
 			<artifactId>postgresql</artifactId>
 			<scope>runtime</scope>
+		</dependency>
+
+		<!-- CSV import -->
+		<dependency>
+			<groupId>org.apache.commons</groupId>
+			<artifactId>commons-csv</artifactId>
+			<version>${commons-csv.version}</version>
 		</dependency>
 
 		<!-- Local dev: starts compose.yaml Postgres automatically (excluded from the packaged jar) -->
@@ -134,6 +142,10 @@
 				<artifactId>maven-surefire-plugin</artifactId>
 				<configuration>
 					<argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar} -Xshare:off</argLine>
+					<systemPropertyVariables>
+						<!-- Replace the default `dev` profile (Compose DB, sample import) in tests. -->
+						<spring.profiles.active>test</spring.profiles.active>
+					</systemPropertyVariables>
 				</configuration>
 			</plugin>
 

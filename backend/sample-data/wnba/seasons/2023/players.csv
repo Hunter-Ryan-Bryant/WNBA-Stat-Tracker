@@ -1,0 +1,25 @@
+player_id,first_name,last_name,display_name,height_in,birth_date,college,country
+avery-reyes,Avery,Reyes,Avery Reyes,67,1997-04-15,Coastal Tech,USA
+jordan-abernathy,Jordan,Abernathy,Jordan Abernathy,71,1999-09-05,Northern Plains,
+casey-okonkwo,Casey,Okonkwo,Casey Okonkwo,75,2000-04-20,Lakeshore State,USA
+dana-yarborough,Dana,Yarborough,Dana Yarborough,79,1994-03-12,Summit A&M,Canada
+riley-ellington,Riley,Ellington,Riley Ellington,70,2000-10-16,Northern Plains,Nigeria
+morgan-whitfield,Morgan,Whitfield,Morgan Whitfield,67,1994-10-23,Coastal Tech,Nigeria
+taylor-kowalczyk,Taylor,Kowalczyk,Taylor Kowalczyk,73,1999-03-01,Lakeshore State,USA
+quinn-valentine,Quinn,Valentine,Quinn Valentine,78,1998-06-17,Riverbend College,Canada
+harper-drummond,Harper,Drummond,Harper Drummond,67,1997-01-28,Riverbend College,USA
+rowan-haddad,Rowan,Haddad,Rowan Haddad,67,1993-07-13,Coastal Tech,USA
+sage-gallagher,Sage,Gallagher,Sage Gallagher,74,1996-03-24,,Nigeria
+emerson-sorensen,Emerson,Sorensen,Emerson Sorensen,80,1998-09-27,Coastal Tech,USA
+blake-beaumont,Blake,Beaumont,Blake Beaumont,67,2002-10-05,,USA
+reese-okafor,Reese,Okafor,Reese Okafor,70,2003-03-03,Summit A&M,USA
+skyler-delacroix,Skyler,Delacroix,Skyler Delacroix,74,1997-12-03,,USA
+kendall-pemberton,Kendall,Pemberton,Kendall Pemberton,80,2001-03-22,Highland University,Spain
+logan-zielinski,Logan,Zielinski,Logan Zielinski,71,1998-03-25,Coastal Tech,Canada
+peyton-morgan,Peyton,Morgan,Peyton Morgan,70,2002-07-11,Lakeshore State,Nigeria
+hayden-nakamura,Hayden,Nakamura,Hayden Nakamura,72,2003-11-01,,Nigeria
+marlowe-montgomery,Marlowe,Montgomery,Marlowe Montgomery,80,1993-05-15,,USA
+sloane-wexford,Sloane,Wexford,Sloane Wexford,69,1999-12-06,Coastal Tech,USA
+tatum-brooks,Tatum,Brooks,Tatum Brooks,70,2000-07-11,Summit A&M,Spain
+wren-castellanos,Wren,Castellanos,Wren Castellanos,76,1993-07-09,Northern Plains,USA
+lennox-ishikawa,Lennox,Ishikawa,Lennox Ishikawa,76,2002-07-07,,Australia

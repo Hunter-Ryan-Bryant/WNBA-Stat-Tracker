@@ -9,6 +9,12 @@ spring:
       hibernate:
         format_sql: true
 
+# Load the fictional sample dataset on startup (unchanged seasons are skipped).
+app:
+  import:
+    enabled: true
+    location: file:./sample-data/
+
 logging:
   level:
     com.hunterbryant.wnbastats: debug

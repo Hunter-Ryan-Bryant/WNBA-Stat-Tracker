@@ -1,0 +1,10 @@
+# Active for every test run (set by Surefire in pom.xml), replacing the default `dev` profile.
+# The datasource comes from Testcontainers via @ServiceConnection; tests trigger imports explicitly.
+app:
+  import:
+    enabled: false
+
+logging:
+  level:
+    com.hunterbryant.wnbastats: info
+    org.testcontainers: warn

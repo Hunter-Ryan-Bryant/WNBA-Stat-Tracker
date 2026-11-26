@@ -3,6 +3,8 @@ package com.hunterbryant.wnbastats.sport;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.hunterbryant.wnbastats.common.csv.CsvRow;
+import com.hunterbryant.wnbastats.stint.PlayerStint;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -23,6 +25,21 @@ class SportRegistryTest {
         @Override
         public List<StatFieldDescriptor> statFields() {
             return List.of();
+        }
+
+        @Override
+        public List<String> statColumns() {
+            return List.of();
+        }
+
+        @Override
+        public SportStats parseStats(CsvRow row, int games) {
+            return new SportStats() {
+            };
+        }
+
+        @Override
+        public void saveStats(PlayerStint stint, SportStats stats) {
         }
     }
 

@@ -1,0 +1,3 @@
+code,name,sport,country,season_types,is_default
+wnba,WNBA (sample data),basketball,USA,REGULAR,true
+testbb,Test Basketball League,basketball,USA,REGULAR,false
