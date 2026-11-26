@@ -11,6 +11,14 @@ spring:
     problemdetails:
       enabled: true
 
+springdoc:
+  paths-to-match: /api/**
+  writer-with-order-by-keys: true   # deterministic spec, so the committed copy diffs cleanly
+  default-produces-media-type: application/json
+  swagger-ui:
+    operations-sorter: alpha
+    tags-sorter: alpha
+
 management:
   endpoints:
     web:

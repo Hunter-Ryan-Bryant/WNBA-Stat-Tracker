@@ -4,8 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.hunterbryant.wnbastats.common.csv.CsvRow;
+import com.hunterbryant.wnbastats.season.SeasonType;
 import com.hunterbryant.wnbastats.stint.PlayerStint;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 
@@ -40,6 +42,41 @@ class SportRegistryTest {
 
         @Override
         public void saveStats(PlayerStint stint, SportStats stats) {
+        }
+
+        @Override
+        public String defaultSortKey() {
+            return "points";
+        }
+
+        @Override
+        public List<String> leaderStatKeys() {
+            return List.of();
+        }
+
+        @Override
+        public StatLinePage queryStatLines(StatQuery query) {
+            return new StatLinePage(List.of(), 0, null);
+        }
+
+        @Override
+        public List<PlayerSeasonLines> playerSeasons(long playerId, long leagueId, SeasonType seasonType) {
+            return List.of();
+        }
+
+        @Override
+        public Optional<StatLineView> playerCareer(long playerId, long leagueId, SeasonType seasonType) {
+            return Optional.empty();
+        }
+
+        @Override
+        public List<StatFieldDescriptor> standingsColumns() {
+            return List.of();
+        }
+
+        @Override
+        public List<StandingRow> rankStandings(List<TeamRecordRow> teams) {
+            return List.of();
         }
     }
 

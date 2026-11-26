@@ -1,0 +1,1533 @@
+{
+  "openapi" : "3.1.0",
+  "info" : {
+    "description" : "Read-only statistics API for a multi-league sports stats platform, launching with the WNBA. League-scoped resources live under /api/v1/leagues/{league}; players are global. Stat values are maps keyed by stat field (see /api/v1/leagues/{league}/stats/fields), so the same API serves every sport. Errors are RFC 9457 problem details.",
+    "license" : {
+      "name" : "MIT",
+      "url" : "https://opensource.org/licenses/MIT"
+    },
+    "title" : "WNBA Stats API",
+    "version" : "v1"
+  },
+  "servers" : [ {
+    "url" : "/",
+    "description" : "This server"
+  } ],
+  "tags" : [ {
+    "description" : "Leagues and their seasons",
+    "name" : "Leagues"
+  }, {
+    "description" : "Leaderboards, stat tables and stat metadata",
+    "name" : "Stats"
+  }, {
+    "description" : "Players are global: one profile across every league they've played in",
+    "name" : "Players"
+  } ],
+  "paths" : {
+    "/api/v1/leagues" : {
+      "get" : {
+        "description" : "Default league first.",
+        "operationId" : "list",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/LeagueResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List leagues",
+        "tags" : [ "Leagues" ]
+      }
+    },
+    "/api/v1/leagues/{league}" : {
+      "get" : {
+        "operationId" : "get_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "league",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LeagueResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get a league",
+        "tags" : [ "Leagues" ]
+      }
+    },
+    "/api/v1/leagues/{league}/compare" : {
+      "get" : {
+        "description" : "Each player's line for one season (or their career in this league) plus every season for trend charts.",
+        "operationId" : "compare",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "league",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "2–4 player slugs, comma-separated",
+          "in" : "query",
+          "name" : "players",
+          "required" : true,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "description" : "Season label, or 'career'; defaults to the latest season",
+          "in" : "query",
+          "name" : "season",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "seasonType",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "REGULAR", "PLAYOFFS" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Comparison"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Compare 2–4 players",
+        "tags" : [ "Compare" ]
+      }
+    },
+    "/api/v1/leagues/{league}/seasons" : {
+      "get" : {
+        "description" : "Newest first.",
+        "operationId" : "seasons",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "league",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SeasonResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List a league's seasons",
+        "tags" : [ "Leagues" ]
+      }
+    },
+    "/api/v1/leagues/{league}/standings" : {
+      "get" : {
+        "description" : "Grouped by conference. Columns (e.g. W, L, PCT, GB) are defined by the league's sport.",
+        "operationId" : "standings",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "league",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "season",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "seasonType",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "REGULAR", "PLAYOFFS" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Standings"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "League standings",
+        "tags" : [ "Standings" ]
+      }
+    },
+    "/api/v1/leagues/{league}/stats/fields" : {
+      "get" : {
+        "description" : "Keys, labels, formats and grouping for every stat this league's sport exposes. Clients render tables and charts from this instead of hard-coding a sport.",
+        "operationId" : "fields",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "league",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StatFields"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Stat field metadata",
+        "tags" : [ "Stats" ]
+      }
+    },
+    "/api/v1/leagues/{league}/stats/leaders" : {
+      "get" : {
+        "description" : "Top players for several stats at once (qualified).",
+        "operationId" : "leaders",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "league",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "season",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "seasonType",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "REGULAR", "PLAYOFFS" ]
+          }
+        }, {
+          "description" : "Stat keys; defaults to the sport's featured stats",
+          "in" : "query",
+          "name" : "stats",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "limit",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 5,
+            "maximum" : 25,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Leaders"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "League leaders",
+        "tags" : [ "Stats" ]
+      }
+    },
+    "/api/v1/leagues/{league}/stats/players" : {
+      "get" : {
+        "description" : "Serves both leaderboards and the full stats table. Sorting, filtering and pagination happen in the database, including on derived stats like PPG or TS%.",
+        "operationId" : "players",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "league",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Season label; defaults to the latest season",
+          "in" : "query",
+          "name" : "season",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "seasonType",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "REGULAR", "PLAYOFFS" ]
+          }
+        }, {
+          "description" : "SEASON (default) or CAREER",
+          "in" : "query",
+          "name" : "scope",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "SEASON", "CAREER" ]
+          }
+        }, {
+          "description" : "Team abbreviation: that team's stints only",
+          "in" : "query",
+          "name" : "team",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "position",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Apply minimum games/attempts rules for the sort stat",
+          "in" : "query",
+          "name" : "qualified",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean",
+            "default" : true
+          }
+        }, {
+          "description" : "Minimum games played (overrides the games rule)",
+          "in" : "query",
+          "name" : "minGames",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          }
+        }, {
+          "description" : "Stat key to sort by; defaults to the sport's headline stat",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "dir",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "default" : "desc",
+            "pattern" : "asc|desc"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 25,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StatsPage"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Ranked player stat lines",
+        "tags" : [ "Stats" ]
+      }
+    },
+    "/api/v1/leagues/{league}/teams" : {
+      "get" : {
+        "operationId" : "list_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "league",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "season",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "seasonType",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "REGULAR", "PLAYOFFS" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TeamSummary"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Teams in a season, with records",
+        "tags" : [ "Teams" ]
+      }
+    },
+    "/api/v1/leagues/{league}/teams/{team}" : {
+      "get" : {
+        "operationId" : "get_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "league",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "team",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "season",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "seasonType",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "REGULAR", "PLAYOFFS" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TeamDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "One team's season: record and standings placement",
+        "tags" : [ "Teams" ]
+      }
+    },
+    "/api/v1/leagues/{league}/teams/{team}/history" : {
+      "get" : {
+        "description" : "Newest first.",
+        "operationId" : "history",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "league",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "team",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "seasonType",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "REGULAR", "PLAYOFFS" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/TeamSeasonSummary"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "A team's record in every season",
+        "tags" : [ "Teams" ]
+      }
+    },
+    "/api/v1/leagues/{league}/teams/{team}/roster" : {
+      "get" : {
+        "description" : "Each player's stats for this team only; a traded player shows only their stint here.",
+        "operationId" : "roster",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "league",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "team",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "season",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "seasonType",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "REGULAR", "PLAYOFFS" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/StatLine"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Roster with stat lines",
+        "tags" : [ "Teams" ]
+      }
+    },
+    "/api/v1/players" : {
+      "get" : {
+        "description" : "By name (case-insensitive substring), optionally within a league.",
+        "operationId" : "search",
+        "parameters" : [ {
+          "description" : "Name fragment",
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "maxLength" : 64,
+            "minLength" : 0
+          }
+        }, {
+          "description" : "League code",
+          "in" : "query",
+          "name" : "league",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 25,
+            "maximum" : 100,
+            "minimum" : 1
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponsePlayerSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Search players",
+        "tags" : [ "Players" ]
+      }
+    },
+    "/api/v1/players/{slug}" : {
+      "get" : {
+        "description" : "Bio plus, for each league, every season (with per-team stints) and the career line. Career lines cover only the seasons this dataset includes (see coverage).",
+        "operationId" : "get",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "seasonType",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "REGULAR", "PLAYOFFS" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PlayerDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Player profile",
+        "tags" : [ "Players" ]
+      }
+    },
+    "/api/v1/players/{slug}/trend" : {
+      "get" : {
+        "operationId" : "trend",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "slug",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "League code; optional when the player has played in one league",
+          "in" : "query",
+          "name" : "league",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "description" : "Stat keys; defaults to the sport's featured stats",
+          "in" : "query",
+          "name" : "stats",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "in" : "query",
+          "name" : "seasonType",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "enum" : [ "REGULAR", "PLAYOFFS" ]
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Trend"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Season-by-season values for charts",
+        "tags" : [ "Players" ]
+      }
+    }
+  },
+  "components" : {
+    "schemas" : {
+      "ComparedPlayer" : {
+        "type" : "object",
+        "properties" : {
+          "line" : {
+            "$ref" : "#/components/schemas/StatLine",
+            "description" : "The compared line; null if the player has no stats for that season"
+          },
+          "player" : {
+            "$ref" : "#/components/schemas/PlayerRef"
+          },
+          "trend" : {
+            "type" : "array",
+            "description" : "Every season in this league, for trend charts",
+            "items" : {
+              "$ref" : "#/components/schemas/TrendPoint"
+            }
+          }
+        }
+      },
+      "Comparison" : {
+        "type" : "object",
+        "properties" : {
+          "coverage" : {
+            "$ref" : "#/components/schemas/Coverage"
+          },
+          "fields" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StatFieldDescriptor"
+            }
+          },
+          "league" : {
+            "type" : "string"
+          },
+          "players" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/ComparedPlayer"
+            }
+          },
+          "season" : {
+            "type" : "string",
+            "description" : "Season label, or 'career'"
+          },
+          "seasonType" : {
+            "type" : "string",
+            "enum" : [ "REGULAR", "PLAYOFFS" ]
+          }
+        }
+      },
+      "Coverage" : {
+        "type" : "object",
+        "properties" : {
+          "fromSeason" : {
+            "type" : "string"
+          },
+          "toSeason" : {
+            "type" : "string"
+          }
+        }
+      },
+      "LeaderBoard" : {
+        "type" : "object",
+        "properties" : {
+          "field" : {
+            "$ref" : "#/components/schemas/StatFieldDescriptor"
+          },
+          "leaders" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RankedStatLine"
+            }
+          },
+          "qualifier" : {
+            "type" : "string"
+          }
+        }
+      },
+      "Leaders" : {
+        "type" : "object",
+        "properties" : {
+          "boards" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/LeaderBoard"
+            }
+          },
+          "league" : {
+            "type" : "string"
+          },
+          "season" : {
+            "type" : "string"
+          },
+          "seasonType" : {
+            "type" : "string",
+            "enum" : [ "REGULAR", "PLAYOFFS" ]
+          }
+        }
+      },
+      "LeagueResponse" : {
+        "type" : "object",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "country" : {
+            "type" : "string"
+          },
+          "coverage" : {
+            "$ref" : "#/components/schemas/Coverage"
+          },
+          "defaultLeague" : {
+            "type" : "boolean"
+          },
+          "latestSeason" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "seasonTypes" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string",
+              "enum" : [ "REGULAR", "PLAYOFFS" ]
+            }
+          },
+          "sport" : {
+            "type" : "string"
+          },
+          "sportName" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PageResponsePlayerSummary" : {
+        "type" : "object",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlayerSummary"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "Placement" : {
+        "type" : "object",
+        "properties" : {
+          "groupCode" : {
+            "type" : "string"
+          },
+          "groupName" : {
+            "type" : "string"
+          },
+          "rank" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "values" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "number"
+            }
+          }
+        }
+      },
+      "PlayerDetail" : {
+        "type" : "object",
+        "properties" : {
+          "birthDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "college" : {
+            "type" : "string"
+          },
+          "country" : {
+            "type" : "string"
+          },
+          "displayName" : {
+            "type" : "string"
+          },
+          "firstName" : {
+            "type" : "string"
+          },
+          "heightInches" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "lastName" : {
+            "type" : "string"
+          },
+          "leagues" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlayerLeague"
+            }
+          },
+          "slug" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PlayerLeague" : {
+        "type" : "object",
+        "properties" : {
+          "career" : {
+            "$ref" : "#/components/schemas/StatLine"
+          },
+          "coverage" : {
+            "$ref" : "#/components/schemas/Coverage",
+            "description" : "Seasons this league has data for; career lines cover only this range"
+          },
+          "league" : {
+            "type" : "string"
+          },
+          "leagueName" : {
+            "type" : "string"
+          },
+          "seasonType" : {
+            "type" : "string",
+            "enum" : [ "REGULAR", "PLAYOFFS" ]
+          },
+          "seasons" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/PlayerSeason"
+            }
+          },
+          "sport" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PlayerRef" : {
+        "type" : "object",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "slug" : {
+            "type" : "string"
+          }
+        }
+      },
+      "PlayerSeason" : {
+        "type" : "object",
+        "properties" : {
+          "position" : {
+            "type" : "string"
+          },
+          "season" : {
+            "type" : "string"
+          },
+          "stats" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "number"
+            }
+          },
+          "stints" : {
+            "type" : "array",
+            "description" : "Per-team lines; more than one when traded mid-season",
+            "items" : {
+              "$ref" : "#/components/schemas/Stint"
+            }
+          },
+          "teams" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "PlayerSummary" : {
+        "type" : "object",
+        "properties" : {
+          "displayName" : {
+            "type" : "string"
+          },
+          "leagues" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "slug" : {
+            "type" : "string"
+          }
+        }
+      },
+      "RankedStatLine" : {
+        "type" : "object",
+        "properties" : {
+          "player" : {
+            "$ref" : "#/components/schemas/PlayerRef"
+          },
+          "position" : {
+            "type" : "string"
+          },
+          "rank" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "1-based rank across all pages"
+          },
+          "season" : {
+            "type" : "string"
+          },
+          "seasonsPlayed" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "stats" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "number"
+            }
+          },
+          "teams" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "SeasonResponse" : {
+        "type" : "object",
+        "properties" : {
+          "gamesScheduledRegular" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "latest" : {
+            "type" : "boolean"
+          },
+          "startYear" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "Standings" : {
+        "type" : "object",
+        "properties" : {
+          "columns" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StatFieldDescriptor"
+            }
+          },
+          "groups" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StandingsGroup"
+            }
+          },
+          "league" : {
+            "type" : "string"
+          },
+          "season" : {
+            "type" : "string"
+          },
+          "seasonType" : {
+            "type" : "string",
+            "enum" : [ "REGULAR", "PLAYOFFS" ]
+          }
+        }
+      },
+      "StandingsGroup" : {
+        "type" : "object",
+        "description" : "A conference, or the whole league for leagues without conferences (code null)",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "rows" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StandingsRow"
+            }
+          }
+        }
+      },
+      "StandingsRow" : {
+        "type" : "object",
+        "properties" : {
+          "rank" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "team" : {
+            "$ref" : "#/components/schemas/TeamRef"
+          },
+          "values" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "number"
+            }
+          }
+        }
+      },
+      "StatFieldDescriptor" : {
+        "type" : "object",
+        "properties" : {
+          "abbreviation" : {
+            "type" : "string"
+          },
+          "group" : {
+            "type" : "string"
+          },
+          "higherIsBetter" : {
+            "type" : "boolean"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "kind" : {
+            "type" : "string",
+            "enum" : [ "COUNT", "DECIMAL", "PER_GAME", "PERCENTAGE" ]
+          },
+          "label" : {
+            "type" : "string"
+          },
+          "sortable" : {
+            "type" : "boolean"
+          }
+        }
+      },
+      "StatFields" : {
+        "type" : "object",
+        "properties" : {
+          "defaultSort" : {
+            "type" : "string"
+          },
+          "fields" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StatFieldDescriptor"
+            }
+          },
+          "leaderStats" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "positions" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          },
+          "sport" : {
+            "type" : "string"
+          },
+          "sportName" : {
+            "type" : "string"
+          },
+          "standingsColumns" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StatFieldDescriptor"
+            }
+          }
+        }
+      },
+      "StatLine" : {
+        "type" : "object",
+        "description" : "One stat line. `stats` keys and formats are described by the league's stat fields.",
+        "properties" : {
+          "player" : {
+            "$ref" : "#/components/schemas/PlayerRef"
+          },
+          "position" : {
+            "type" : "string"
+          },
+          "season" : {
+            "type" : "string",
+            "description" : "Season label; null for career lines"
+          },
+          "seasonsPlayed" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Seasons summed; career lines only"
+          },
+          "stats" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "number"
+            },
+            "description" : "Stat key to value; null when undefined (e.g. 3P% with no attempts)"
+          },
+          "teams" : {
+            "type" : "array",
+            "description" : "Teams in stint order (several when traded mid-season)",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "StatsPage" : {
+        "type" : "object",
+        "description" : "A page of ranked stat lines plus the filters that produced it",
+        "properties" : {
+          "content" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/RankedStatLine"
+            }
+          },
+          "direction" : {
+            "type" : "string"
+          },
+          "league" : {
+            "type" : "string"
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "qualifier" : {
+            "type" : "string",
+            "description" : "Eligibility rule applied for the sort stat, if any"
+          },
+          "scope" : {
+            "type" : "string",
+            "enum" : [ "SEASON", "CAREER" ]
+          },
+          "season" : {
+            "type" : "string"
+          },
+          "seasonType" : {
+            "type" : "string",
+            "enum" : [ "REGULAR", "PLAYOFFS" ]
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "sort" : {
+            "type" : "string"
+          },
+          "team" : {
+            "type" : "string"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "Stint" : {
+        "type" : "object",
+        "properties" : {
+          "position" : {
+            "type" : "string"
+          },
+          "stats" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "number"
+            }
+          },
+          "team" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TeamDetail" : {
+        "type" : "object",
+        "properties" : {
+          "abbreviation" : {
+            "type" : "string"
+          },
+          "city" : {
+            "type" : "string"
+          },
+          "conference" : {
+            "type" : "string"
+          },
+          "conferenceName" : {
+            "type" : "string"
+          },
+          "fullName" : {
+            "type" : "string"
+          },
+          "losses" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "season" : {
+            "type" : "string"
+          },
+          "seasonType" : {
+            "type" : "string",
+            "enum" : [ "REGULAR", "PLAYOFFS" ]
+          },
+          "standing" : {
+            "$ref" : "#/components/schemas/Placement",
+            "description" : "Position in the standings group, with the sport's standings values"
+          },
+          "ties" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "wins" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "TeamRef" : {
+        "type" : "object",
+        "properties" : {
+          "abbreviation" : {
+            "type" : "string"
+          },
+          "city" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        }
+      },
+      "TeamSeasonSummary" : {
+        "type" : "object",
+        "properties" : {
+          "conference" : {
+            "type" : "string"
+          },
+          "conferenceName" : {
+            "type" : "string"
+          },
+          "losses" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "season" : {
+            "type" : "string"
+          },
+          "ties" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "wins" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "TeamSummary" : {
+        "type" : "object",
+        "properties" : {
+          "abbreviation" : {
+            "type" : "string"
+          },
+          "city" : {
+            "type" : "string"
+          },
+          "conference" : {
+            "type" : "string"
+          },
+          "conferenceName" : {
+            "type" : "string"
+          },
+          "fullName" : {
+            "type" : "string"
+          },
+          "losses" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "ties" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "wins" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        }
+      },
+      "Trend" : {
+        "type" : "object",
+        "properties" : {
+          "league" : {
+            "type" : "string"
+          },
+          "player" : {
+            "$ref" : "#/components/schemas/PlayerRef"
+          },
+          "points" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TrendPoint"
+            }
+          },
+          "seasonType" : {
+            "type" : "string",
+            "enum" : [ "REGULAR", "PLAYOFFS" ]
+          },
+          "stats" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }
+      },
+      "TrendPoint" : {
+        "type" : "object",
+        "description" : "One season's values for a chart series",
+        "properties" : {
+          "season" : {
+            "type" : "string"
+          },
+          "values" : {
+            "type" : "object",
+            "additionalProperties" : {
+              "type" : "number"
+            }
+          }
+        }
+      }
+    }
+  }
+}

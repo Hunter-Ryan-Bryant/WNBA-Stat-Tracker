@@ -17,7 +17,7 @@ class BasketballModuleTest {
 
     private static final String HEADER = String.join(",", BasketballModule.STAT_COLUMNS);
 
-    private final BasketballModule module = new BasketballModule(null);
+    private final BasketballModule module = new BasketballModule(null, null, null, null, null);
     private final ValidationErrors errors = new ValidationErrors();
 
     /** Columns: min,pts,oreb,dreb,ast,stl,blk,tov,pf,fgm,fga,fg3m,fg3a,ftm,fta */
@@ -85,6 +85,25 @@ class BasketballModuleTest {
         module.parseStats(row("10,0,-1,0,0,0,0,0,0,0,0,0,0,0,0"), 1);
 
         assertThat(messages()).containsExactly("stats.csv:2 [oreb] must be >= 0, got -1");
+    }
+
+    @Test
+    void standingsOrderByWinPctThenWinsWithGamesBehindFromTheLeader() {
+        List<com.hunterbryant.wnbastats.sport.StandingRow> rows = module.rankStandings(List.of(
+                new com.hunterbryant.wnbastats.sport.TeamRecordRow("CCC", 25, 15, null),
+                new com.hunterbryant.wnbastats.sport.TeamRecordRow("AAA", 30, 10, null),
+                new com.hunterbryant.wnbastats.sport.TeamRecordRow("BBB", 25, 15, null),
+                new com.hunterbryant.wnbastats.sport.TeamRecordRow("DDD", 0, 0, null)));
+
+        assertThat(rows).extracting(r -> r.team(), r -> r.rank()).containsExactly(
+                org.assertj.core.groups.Tuple.tuple("AAA", 1), org.assertj.core.groups.Tuple.tuple("BBB", 2),
+                org.assertj.core.groups.Tuple.tuple("CCC", 3), org.assertj.core.groups.Tuple.tuple("DDD", 4));
+        assertThat(rows.get(1).values()).containsEntry("win_pct", new BigDecimal("0.625"))
+                .containsEntry("games_behind", new BigDecimal("5.0"));
+        assertThat(rows.get(0).values()).containsEntry("games_behind", new BigDecimal("0.0"));
+        assertThat(rows.get(3).values()).containsEntry("win_pct", new BigDecimal("0.000"))
+                .containsEntry("games_behind", new BigDecimal("10.0"));
+        assertThat(module.rankStandings(List.of())).isEmpty();
     }
 
     @Test
