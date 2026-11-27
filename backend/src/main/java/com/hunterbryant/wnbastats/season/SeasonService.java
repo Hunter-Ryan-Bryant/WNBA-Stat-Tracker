@@ -4,6 +4,7 @@ import com.hunterbryant.wnbastats.common.web.BadRequestException;
 import com.hunterbryant.wnbastats.common.web.NotFoundException;
 import com.hunterbryant.wnbastats.league.League;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,7 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class SeasonService {
 
     /** First and last season a league has data for, e.g. 2022–2026; null fields if none. */
-    public record Coverage(String fromSeason, String toSeason) {
+    public record Coverage(@Nullable String fromSeason, @Nullable String toSeason) {
     }
 
     private final SeasonRepository seasons;

@@ -1,5 +1,8 @@
 # Deployment
 
+Two pieces: the API (a Docker image) and the frontend (a static build). Both deploy from one
+Render Blueprint, [render.yaml](../render.yaml).
+
 The API ships as one Docker image ([backend/Dockerfile](../backend/Dockerfile)) that needs
 only a PostgreSQL connection. On startup it runs the Flyway migrations, then imports the CSV
 dataset bundled in the image. Seasons whose files haven't changed are skipped by checksum, so
@@ -32,14 +35,32 @@ docker run --rm -p 8080:8080 -e DATABASE_URL=postgres://user:pass@host:5432/db w
 
 The image uses the `prod` profile ([application-prod.yml](../backend/src/main/resources/application-prod.yml)).
 
+## The frontend
+
+`npm run build` in `frontend/` produces a static site in `frontend/dist`. Its one setting is
+fixed at build time:
+
+| Variable | Purpose |
+|----------|---------|
+| `VITE_API_BASE_URL` | The API's public URL, e.g. `https://wnba-stats-api.onrender.com` (no trailing slash) |
+
+The site is a single-page app, so the host must serve `index.html` for every path that isn't a
+file. In development the variable is unset and Vite proxies `/api` to `localhost:8080`.
+
 ## Render (Blueprint)
 
-[render.yaml](../render.yaml) defines a free Postgres database and the API as a Docker web
-service. The service deploys from `main` only after CI passes, and only when `backend/` changes.
+[render.yaml](../render.yaml) defines a free Postgres database, the API as a Docker web service,
+and the frontend as a static site. Each deploys from `main` only after CI passes, and only when its
+own directory changes.
 
-1. In the Render dashboard: **New → Blueprint**, then choose this repository.
-2. When prompted, leave `APP_CORS_ALLOWED_ORIGINS` blank until the frontend is deployed.
-3. Wait for the first deploy, then open `https://<service>.onrender.com/swagger-ui.html`.
+1. In the Render dashboard: **New → Blueprint**, then choose this repository. (If the Blueprint
+   already exists, Render picks up the new static site from `render.yaml` on the next sync.)
+2. When prompted for `APP_CORS_ALLOWED_ORIGINS`, enter the frontend's URL, e.g.
+   `https://wnba-stats-web.onrender.com`. Without it, browsers block the frontend's API calls.
+3. If Render gave the API a different URL than `wnba-stats-api.onrender.com`, update
+   `VITE_API_BASE_URL` in `render.yaml` to match.
+4. Open the frontend URL. The API docs are at `https://<api>.onrender.com/` (it redirects to
+   Swagger UI).
 
 ### Free-tier limits
 
@@ -76,8 +97,10 @@ near-instant cold starts on the free tier, the next step would be a GraalVM nati
 
 ## CI
 
-[.github/workflows/ci.yml](../.github/workflows/ci.yml) runs two jobs:
+[.github/workflows/ci.yml](../.github/workflows/ci.yml) runs three jobs:
 
 - **backend:** `mvnw verify` (unit and Testcontainers tests, ArchUnit, OpenAPI contract, coverage).
+- **frontend:** regenerates the API types and fails on drift, then lint, format check, typecheck,
+  tests and a production build.
 - **docker:** builds the image and smoke-tests it like production: the `prod` profile,
   `DATABASE_URL` only, a 512 MB limit, a healthy check, and real data served.

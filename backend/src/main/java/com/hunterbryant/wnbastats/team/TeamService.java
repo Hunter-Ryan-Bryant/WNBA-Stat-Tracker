@@ -12,6 +12,7 @@ import com.hunterbryant.wnbastats.standings.StandingsService;
 import com.hunterbryant.wnbastats.stats.StatLineDtos.StatLine;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,19 +20,20 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class TeamService {
 
-    public record TeamSummary(String abbreviation, String city, String name, String fullName, String conference,
-                              String conferenceName, int wins, int losses, Integer ties) {
+    public record TeamSummary(String abbreviation, String city, String name, String fullName,
+                              @Nullable String conference, @Nullable String conferenceName, int wins, int losses,
+                              @Nullable Integer ties) {
     }
 
     public record TeamDetail(String abbreviation, String city, String name, String fullName, String season,
-                             SeasonType seasonType, String conference, String conferenceName, int wins, int losses,
-                             Integer ties,
+                             SeasonType seasonType, @Nullable String conference, @Nullable String conferenceName, int wins,
+                             int losses, @Nullable Integer ties,
                              @Schema(description = "Position in the standings group, with the sport's standings values")
-                             StandingsService.Placement standing) {
+                             StandingsService.@Nullable Placement standing) {
     }
 
-    public record TeamSeasonSummary(String season, String conference, String conferenceName, int wins, int losses,
-                                    Integer ties) {
+    public record TeamSeasonSummary(String season, @Nullable String conference, @Nullable String conferenceName,
+                                    int wins, int losses, @Nullable Integer ties) {
     }
 
     /** Large enough for any roster; rosters are not paginated. */

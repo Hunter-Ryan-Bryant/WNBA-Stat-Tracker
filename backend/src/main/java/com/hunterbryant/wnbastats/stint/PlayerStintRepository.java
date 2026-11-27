@@ -25,12 +25,12 @@ public interface PlayerStintRepository extends JpaRepository<PlayerStint, Long> 
             + "(select ts.id from TeamSeason ts where ts.season = :season)")
     int deleteBySeason(Season season);
 
-    /** Every league a player has appeared in, by name. */
+    /** Every league a player has appeared in: the default league first, then by name. */
     @Query("""
             select distinct l from PlayerStint s
             join s.teamSeason ts join ts.team t join t.league l
             where s.player = :player
-            order by l.name""")
+            order by l.defaultLeague desc, l.name""")
     List<League> findLeaguesOf(Player player);
 
     /** (player id, league code) pairs for a page of players. */

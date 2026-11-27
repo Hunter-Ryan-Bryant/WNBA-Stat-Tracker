@@ -4,6 +4,7 @@ import com.hunterbryant.wnbastats.sport.StatLineView;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 import java.util.Map;
+import org.jspecify.annotations.Nullable;
 
 /** Stat-line response shapes shared by the stats, player, team and compare endpoints. */
 public final class StatLineDtos {
@@ -17,10 +18,10 @@ public final class StatLineDtos {
     @Schema(description = "One stat line. `stats` keys and formats are described by the league's stat fields.")
     public record StatLine(
             PlayerRef player,
-            @Schema(description = "Season label; null for career lines") String season,
+            @Schema(description = "Season label; null for career lines") @Nullable String season,
             @Schema(description = "Teams in stint order (several when traded mid-season)") List<String> teams,
-            String position,
-            @Schema(description = "Seasons summed; career lines only") Integer seasonsPlayed,
+            @Nullable String position,
+            @Schema(description = "Seasons summed; career lines only") @Nullable Integer seasonsPlayed,
             @Schema(description = "Stat key to value; null when undefined (e.g. 3P% with no attempts)")
             Map<String, Number> stats) {
 
@@ -33,10 +34,10 @@ public final class StatLineDtos {
     public record RankedStatLine(
             @Schema(description = "1-based rank across all pages") int rank,
             PlayerRef player,
-            String season,
+            @Nullable String season,
             List<String> teams,
-            String position,
-            Integer seasonsPlayed,
+            @Nullable String position,
+            @Nullable Integer seasonsPlayed,
             Map<String, Number> stats) {
 
         public static RankedStatLine of(int rank, StatLineView view) {

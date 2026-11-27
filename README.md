@@ -7,8 +7,9 @@ player comparisons.
 The core is league- and sport-agnostic: each sport plugs in as a module, so more
 leagues (including other sports) can be added without rewriting the core.
 
-> **Status:** early development. The live demo, screenshots and full docs arrive
-> in later milestones.
+> **Status:** in active development. The API is live at
+> [wnba-stats-api.onrender.com](https://wnba-stats-api.onrender.com) (interactive docs); the web
+> app deploys alongside it. Teams, standings and player comparison pages are next.
 
 ## Tech stack
 
@@ -24,7 +25,7 @@ leagues (including other sports) can be added without rewriting the core.
 ```
 backend/              Spring Boot REST API
 backend/sample-data/  Fictional dataset used in development and tests
-frontend/             React single-page app (coming soon)
+frontend/             React single-page app
 docs/                 Data format, architecture notes, ADRs
 tools/                Data tooling (sample-data generator)
 ```
@@ -74,6 +75,24 @@ Some design notes:
 - **Errors follow RFC 9457** (problem details), with per-parameter `errors` for bad input.
   Responses carry ETags and short cache headers.
 
+## Frontend
+
+A React single-page app (TypeScript, Vite, TanStack Query and Table, Recharts, Tailwind CSS).
+
+- **Typed against the contract.** `npm run gen:api` generates TypeScript types from
+  [api/openapi.json](api/openapi.json), and requests go through a typed client
+  (`openapi-fetch`). CI regenerates the types and fails if they're out of date, so an API change
+  can't silently break the UI.
+- **Driven by field metadata, not by sport.** Tables, leader cards, standings and charts read
+  labels, formats and columns from `/stats/fields`. The only basketball-specific code is a short
+  list of column presets in `src/sports/`; a test renders the stat table for a made-up sport.
+- **State lives in the URL.** Season, filters, sort column and page are search parameters, so
+  every view can be shared and the back button works. Sorting and paging happen on the server.
+- **Built for a sleeping API.** The free host sleeps when idle. Requests retry with backoff for
+  network errors and 5xx (never for 4xx), and a banner explains the wait during a cold start.
+- **Tested with Vitest, React Testing Library and MSW**, which mocks the API at the network level.
+  Tests render the real route tree.
+
 ## Running locally
 
 **Prerequisites:** JDK 25+ and Docker (Docker Desktop on Windows/macOS).
@@ -93,6 +112,20 @@ cd backend
 The dev database keeps running between restarts; stop it with `docker compose down`
 from the repo root (add `-v` to wipe its data).
 
+With the API running, start the frontend (Node 24+):
+
+```bash
+cd frontend
+npm install
+npm run dev               # http://localhost:5173, proxying /api to localhost:8080
+```
+
+```bash
+npm test                  # Vitest + React Testing Library + MSW
+npm run lint && npm run typecheck
+npm run gen:api           # regenerate src/api/schema.ts after changing the API
+```
+
 ## Deployment
 
 The API ships as a single Docker image that needs only a `DATABASE_URL`. It migrates its
@@ -100,7 +133,9 @@ schema and imports its bundled data on startup. A [Render Blueprint](render.yaml
 after CI passes, and CI smoke-tests the production image on every push. See
 [docs/deployment.md](docs/deployment.md) for configuration, free-tier caveats and startup tuning.
 
-Frontend setup will be documented here when it lands.
+The frontend is a static build served by Render's CDN from the same Blueprint. It calls the API
+at the URL baked in at build time (`VITE_API_BASE_URL`), and the API allows that origin through
+`APP_CORS_ALLOWED_ORIGINS`.
 
 ## License
 

@@ -6,6 +6,7 @@ import com.hunterbryant.wnbastats.season.SeasonType;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,12 +17,12 @@ import org.springframework.web.bind.annotation.RestController;
 @Tag(name = "Leagues", description = "Leagues and their seasons")
 class LeagueController {
 
-    record LeagueResponse(String code, String name, String sport, String sportName, String country,
-                          boolean defaultLeague, List<SeasonType> seasonTypes, String latestSeason,
+    record LeagueResponse(String code, String name, String sport, String sportName, @Nullable String country,
+                          boolean defaultLeague, List<SeasonType> seasonTypes, @Nullable String latestSeason,
                           SeasonService.Coverage coverage) {
     }
 
-    record SeasonResponse(String label, int startYear, Integer gamesScheduledRegular, boolean latest) {
+    record SeasonResponse(String label, int startYear, @Nullable Integer gamesScheduledRegular, boolean latest) {
     }
 
     private final LeagueService leagues;

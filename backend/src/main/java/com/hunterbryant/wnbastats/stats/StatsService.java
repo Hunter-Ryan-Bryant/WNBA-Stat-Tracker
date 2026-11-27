@@ -17,6 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,13 +33,14 @@ public class StatsService {
     }
 
     @Schema(description = "A page of ranked stat lines plus the filters that produced it")
-    public record StatsPage(String league, String season, SeasonType seasonType, StatScope scope, String team,
+    public record StatsPage(String league, @Nullable String season, SeasonType seasonType, StatScope scope,
+                            @Nullable String team,
                             String sort, String direction,
-                            @Schema(description = "Eligibility rule applied for the sort stat, if any") String qualifier,
+                            @Schema(description = "Eligibility rule applied for the sort stat, if any") @Nullable String qualifier,
                             List<RankedStatLine> content, int page, int size, long totalElements, int totalPages) {
     }
 
-    public record LeaderBoard(StatFieldDescriptor field, String qualifier, List<RankedStatLine> leaders) {
+    public record LeaderBoard(StatFieldDescriptor field, @Nullable String qualifier, List<RankedStatLine> leaders) {
     }
 
     public record Leaders(String league, String season, SeasonType seasonType, List<LeaderBoard> boards) {

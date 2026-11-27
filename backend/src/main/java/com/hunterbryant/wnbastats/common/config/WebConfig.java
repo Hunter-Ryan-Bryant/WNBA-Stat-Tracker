@@ -12,6 +12,7 @@ import org.springframework.http.CacheControl;
 import org.springframework.web.filter.ShallowEtagHeaderFilter;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.mvc.WebContentInterceptor;
 
@@ -22,6 +23,7 @@ import org.springframework.web.servlet.mvc.WebContentInterceptor;
  *       none by default, since local dev goes through the Vite proxy)</li>
  *   <li>ETags, so unchanged responses come back as {@code 304 Not Modified}</li>
  *   <li>Short public caching: data only changes when a new import is deployed</li>
+ *   <li>A redirect from {@code /} to the Swagger UI</li>
  * </ul>
  */
 @Configuration
@@ -48,6 +50,12 @@ class WebConfig implements WebMvcConfigurer {
                     .allowedMethods("GET", "HEAD", "OPTIONS")
                     .maxAge(Duration.ofHours(1).toSeconds());
         }
+    }
+
+    /** The API has no home page; send visitors of the bare URL to the interactive docs. */
+    @Override
+    public void addViewControllers(ViewControllerRegistry registry) {
+        registry.addRedirectViewController("/", "/swagger-ui.html");
     }
 
     @Override

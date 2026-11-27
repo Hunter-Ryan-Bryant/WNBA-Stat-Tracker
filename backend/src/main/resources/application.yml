@@ -15,6 +15,9 @@ springdoc:
   paths-to-match: /api/**
   writer-with-order-by-keys: true   # deterministic spec, so the committed copy diffs cleanly
   default-produces-media-type: application/json
+  model-converters:
+    java-nullable-property-customizer:
+      enabled: true   # @Nullable record components become nullable in the spec (and `| null` in TS)
   swagger-ui:
     operations-sorter: alpha
     tags-sorter: alpha

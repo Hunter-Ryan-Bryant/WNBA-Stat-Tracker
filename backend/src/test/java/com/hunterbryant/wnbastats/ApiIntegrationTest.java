@@ -185,9 +185,9 @@ class ApiIntegrationTest extends SampleDataTest {
         }
 
         @Test
-        void sharedPlayerHasOneProfileWithTwoLeagues() {
+        void sharedPlayerHasOneProfileWithTwoLeaguesDefaultFirst() {
             assertThat(get("/api/v1/players/" + SHARED)).hasStatusOk().bodyJson().satisfies(json -> {
-                assertThat(json).extractingPath("$.leagues[*].league").asArray().containsExactlyInAnyOrder("wnba", "testbb");
+                assertThat(json).extractingPath("$.leagues[*].league").asArray().containsExactly("wnba", "testbb");
                 assertThat(json).extractingPath("$.heightInches").isNotNull();
             });
         }
@@ -317,6 +317,11 @@ class ApiIntegrationTest extends SampleDataTest {
                     .header(HttpHeaders.ORIGIN, "https://evil.example")
                     .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "GET"))
                     .hasStatus(HttpStatus.FORBIDDEN);
+        }
+
+        @Test
+        void theBareUrlRedirectsToTheApiDocs() {
+            assertThat(get("/")).hasStatus3xxRedirection().hasRedirectedUrl("/swagger-ui.html");
         }
     }
 }

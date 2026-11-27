@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeSet;
+import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -43,10 +44,10 @@ public class PlayerService {
     public record PlayerSummary(String slug, String displayName, List<String> leagues) {
     }
 
-    public record Stint(String team, String position, Map<String, Number> stats) {
+    public record Stint(String team, @Nullable String position, Map<String, Number> stats) {
     }
 
-    public record PlayerSeason(String season, List<String> teams, String position, Map<String, Number> stats,
+    public record PlayerSeason(String season, List<String> teams, @Nullable String position, Map<String, Number> stats,
                                @Schema(description = "Per-team lines; more than one when traded mid-season")
                                List<Stint> stints) {
     }
@@ -55,11 +56,12 @@ public class PlayerService {
                                @Schema(description = "Seasons this league has data for; career lines cover only this range")
                                SeasonService.Coverage coverage,
                                List<PlayerSeason> seasons,
-                               StatLine career) {
+                               @Nullable StatLine career) {
     }
 
-    public record PlayerDetail(String slug, String displayName, String firstName, String lastName,
-                               Integer heightInches, LocalDate birthDate, String college, String country,
+    public record PlayerDetail(String slug, String displayName, @Nullable String firstName,
+                               @Nullable String lastName, @Nullable Integer heightInches,
+                               @Nullable LocalDate birthDate, @Nullable String college, @Nullable String country,
                                List<PlayerLeague> leagues) {
     }
 

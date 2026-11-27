@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -37,7 +38,7 @@ public class StandingsService {
     }
 
     @Schema(description = "A conference, or the whole league for leagues without conferences (code null)")
-    public record StandingsGroup(String code, String name, List<StandingsRow> rows) {
+    public record StandingsGroup(@Nullable String code, String name, List<StandingsRow> rows) {
     }
 
     public record Standings(String league, String season, SeasonType seasonType, List<StatFieldDescriptor> columns,
@@ -56,7 +57,7 @@ public class StandingsService {
     }
 
     /** Where one team sits in the standings. */
-    public record Placement(String groupCode, String groupName, int rank, Map<String, Number> values) {
+    public record Placement(@Nullable String groupCode, String groupName, int rank, Map<String, Number> values) {
     }
 
     private static final String WHOLE_LEAGUE = "League";

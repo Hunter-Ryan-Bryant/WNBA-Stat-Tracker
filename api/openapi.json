@@ -771,8 +771,12 @@
         "type" : "object",
         "properties" : {
           "line" : {
-            "$ref" : "#/components/schemas/StatLine",
-            "description" : "The compared line; null if the player has no stats for that season"
+            "description" : "The compared line; null if the player has no stats for that season",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/StatLine"
+            }, {
+              "type" : "null"
+            } ]
           },
           "player" : {
             "$ref" : "#/components/schemas/PlayerRef"
@@ -784,7 +788,8 @@
               "$ref" : "#/components/schemas/TrendPoint"
             }
           }
-        }
+        },
+        "required" : [ "line", "player", "trend" ]
       },
       "Comparison" : {
         "type" : "object",
@@ -815,18 +820,20 @@
             "type" : "string",
             "enum" : [ "REGULAR", "PLAYOFFS" ]
           }
-        }
+        },
+        "required" : [ "coverage", "fields", "league", "players", "season", "seasonType" ]
       },
       "Coverage" : {
         "type" : "object",
         "properties" : {
           "fromSeason" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "toSeason" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
-        }
+        },
+        "required" : [ "fromSeason", "toSeason" ]
       },
       "LeaderBoard" : {
         "type" : "object",
@@ -841,9 +848,10 @@
             }
           },
           "qualifier" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           }
-        }
+        },
+        "required" : [ "field", "leaders", "qualifier" ]
       },
       "Leaders" : {
         "type" : "object",
@@ -864,7 +872,8 @@
             "type" : "string",
             "enum" : [ "REGULAR", "PLAYOFFS" ]
           }
-        }
+        },
+        "required" : [ "boards", "league", "season", "seasonType" ]
       },
       "LeagueResponse" : {
         "type" : "object",
@@ -873,7 +882,7 @@
             "type" : "string"
           },
           "country" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "coverage" : {
             "$ref" : "#/components/schemas/Coverage"
@@ -882,7 +891,7 @@
             "type" : "boolean"
           },
           "latestSeason" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "name" : {
             "type" : "string"
@@ -900,7 +909,8 @@
           "sportName" : {
             "type" : "string"
           }
-        }
+        },
+        "required" : [ "code", "country", "coverage", "defaultLeague", "latestSeason", "name", "seasonTypes", "sport", "sportName" ]
       },
       "PageResponsePlayerSummary" : {
         "type" : "object",
@@ -927,13 +937,14 @@
             "type" : "integer",
             "format" : "int32"
           }
-        }
+        },
+        "required" : [ "content", "page", "size", "totalElements", "totalPages" ]
       },
       "Placement" : {
         "type" : "object",
         "properties" : {
           "groupCode" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "groupName" : {
             "type" : "string"
@@ -945,36 +956,37 @@
           "values" : {
             "type" : "object",
             "additionalProperties" : {
-              "type" : "number"
+              "type" : [ "number", "null" ]
             }
           }
-        }
+        },
+        "required" : [ "groupCode", "groupName", "rank", "values" ]
       },
       "PlayerDetail" : {
         "type" : "object",
         "properties" : {
           "birthDate" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "format" : "date"
           },
           "college" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "country" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "displayName" : {
             "type" : "string"
           },
           "firstName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "heightInches" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32"
           },
           "lastName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "leagues" : {
             "type" : "array",
@@ -985,13 +997,18 @@
           "slug" : {
             "type" : "string"
           }
-        }
+        },
+        "required" : [ "birthDate", "college", "country", "displayName", "firstName", "heightInches", "lastName", "leagues", "slug" ]
       },
       "PlayerLeague" : {
         "type" : "object",
         "properties" : {
           "career" : {
-            "$ref" : "#/components/schemas/StatLine"
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/StatLine"
+            }, {
+              "type" : "null"
+            } ]
           },
           "coverage" : {
             "$ref" : "#/components/schemas/Coverage",
@@ -1016,7 +1033,8 @@
           "sport" : {
             "type" : "string"
           }
-        }
+        },
+        "required" : [ "career", "coverage", "league", "leagueName", "seasonType", "seasons", "sport" ]
       },
       "PlayerRef" : {
         "type" : "object",
@@ -1027,13 +1045,14 @@
           "slug" : {
             "type" : "string"
           }
-        }
+        },
+        "required" : [ "name", "slug" ]
       },
       "PlayerSeason" : {
         "type" : "object",
         "properties" : {
           "position" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "season" : {
             "type" : "string"
@@ -1041,7 +1060,7 @@
           "stats" : {
             "type" : "object",
             "additionalProperties" : {
-              "type" : "number"
+              "type" : [ "number", "null" ]
             }
           },
           "stints" : {
@@ -1057,7 +1076,8 @@
               "type" : "string"
             }
           }
-        }
+        },
+        "required" : [ "position", "season", "stats", "stints", "teams" ]
       },
       "PlayerSummary" : {
         "type" : "object",
@@ -1074,7 +1094,8 @@
           "slug" : {
             "type" : "string"
           }
-        }
+        },
+        "required" : [ "displayName", "leagues", "slug" ]
       },
       "RankedStatLine" : {
         "type" : "object",
@@ -1083,7 +1104,7 @@
             "$ref" : "#/components/schemas/PlayerRef"
           },
           "position" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "rank" : {
             "type" : "integer",
@@ -1091,16 +1112,16 @@
             "description" : "1-based rank across all pages"
           },
           "season" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "seasonsPlayed" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32"
           },
           "stats" : {
             "type" : "object",
             "additionalProperties" : {
-              "type" : "number"
+              "type" : [ "number", "null" ]
             }
           },
           "teams" : {
@@ -1109,13 +1130,14 @@
               "type" : "string"
             }
           }
-        }
+        },
+        "required" : [ "player", "position", "rank", "season", "seasonsPlayed", "stats", "teams" ]
       },
       "SeasonResponse" : {
         "type" : "object",
         "properties" : {
           "gamesScheduledRegular" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32"
           },
           "label" : {
@@ -1128,7 +1150,8 @@
             "type" : "integer",
             "format" : "int32"
           }
-        }
+        },
+        "required" : [ "gamesScheduledRegular", "label", "latest", "startYear" ]
       },
       "Standings" : {
         "type" : "object",
@@ -1155,14 +1178,15 @@
             "type" : "string",
             "enum" : [ "REGULAR", "PLAYOFFS" ]
           }
-        }
+        },
+        "required" : [ "columns", "groups", "league", "season", "seasonType" ]
       },
       "StandingsGroup" : {
         "type" : "object",
         "description" : "A conference, or the whole league for leagues without conferences (code null)",
         "properties" : {
           "code" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "name" : {
             "type" : "string"
@@ -1173,7 +1197,8 @@
               "$ref" : "#/components/schemas/StandingsRow"
             }
           }
-        }
+        },
+        "required" : [ "code", "name", "rows" ]
       },
       "StandingsRow" : {
         "type" : "object",
@@ -1188,10 +1213,11 @@
           "values" : {
             "type" : "object",
             "additionalProperties" : {
-              "type" : "number"
+              "type" : [ "number", "null" ]
             }
           }
-        }
+        },
+        "required" : [ "rank", "team", "values" ]
       },
       "StatFieldDescriptor" : {
         "type" : "object",
@@ -1218,7 +1244,8 @@
           "sortable" : {
             "type" : "boolean"
           }
-        }
+        },
+        "required" : [ "abbreviation", "group", "higherIsBetter", "key", "kind", "label", "sortable" ]
       },
       "StatFields" : {
         "type" : "object",
@@ -1256,7 +1283,8 @@
               "$ref" : "#/components/schemas/StatFieldDescriptor"
             }
           }
-        }
+        },
+        "required" : [ "defaultSort", "fields", "leaderStats", "positions", "sport", "sportName", "standingsColumns" ]
       },
       "StatLine" : {
         "type" : "object",
@@ -1266,21 +1294,21 @@
             "$ref" : "#/components/schemas/PlayerRef"
           },
           "position" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "season" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "description" : "Season label; null for career lines"
           },
           "seasonsPlayed" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32",
             "description" : "Seasons summed; career lines only"
           },
           "stats" : {
             "type" : "object",
             "additionalProperties" : {
-              "type" : "number"
+              "type" : [ "number", "null" ]
             },
             "description" : "Stat key to value; null when undefined (e.g. 3P% with no attempts)"
           },
@@ -1291,7 +1319,8 @@
               "type" : "string"
             }
           }
-        }
+        },
+        "required" : [ "player", "position", "season", "seasonsPlayed", "stats", "teams" ]
       },
       "StatsPage" : {
         "type" : "object",
@@ -1314,7 +1343,7 @@
             "format" : "int32"
           },
           "qualifier" : {
-            "type" : "string",
+            "type" : [ "string", "null" ],
             "description" : "Eligibility rule applied for the sort stat, if any"
           },
           "scope" : {
@@ -1322,7 +1351,7 @@
             "enum" : [ "SEASON", "CAREER" ]
           },
           "season" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "seasonType" : {
             "type" : "string",
@@ -1336,7 +1365,7 @@
             "type" : "string"
           },
           "team" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "totalElements" : {
             "type" : "integer",
@@ -1346,24 +1375,26 @@
             "type" : "integer",
             "format" : "int32"
           }
-        }
+        },
+        "required" : [ "content", "direction", "league", "page", "qualifier", "scope", "season", "seasonType", "size", "sort", "team", "totalElements", "totalPages" ]
       },
       "Stint" : {
         "type" : "object",
         "properties" : {
           "position" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "stats" : {
             "type" : "object",
             "additionalProperties" : {
-              "type" : "number"
+              "type" : [ "number", "null" ]
             }
           },
           "team" : {
             "type" : "string"
           }
-        }
+        },
+        "required" : [ "position", "stats", "team" ]
       },
       "TeamDetail" : {
         "type" : "object",
@@ -1375,10 +1406,10 @@
             "type" : "string"
           },
           "conference" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "conferenceName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "fullName" : {
             "type" : "string"
@@ -1398,18 +1429,23 @@
             "enum" : [ "REGULAR", "PLAYOFFS" ]
           },
           "standing" : {
-            "$ref" : "#/components/schemas/Placement",
-            "description" : "Position in the standings group, with the sport's standings values"
+            "description" : "Position in the standings group, with the sport's standings values",
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/Placement"
+            }, {
+              "type" : "null"
+            } ]
           },
           "ties" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32"
           },
           "wins" : {
             "type" : "integer",
             "format" : "int32"
           }
-        }
+        },
+        "required" : [ "abbreviation", "city", "conference", "conferenceName", "fullName", "losses", "name", "season", "seasonType", "standing", "ties", "wins" ]
       },
       "TeamRef" : {
         "type" : "object",
@@ -1423,16 +1459,17 @@
           "name" : {
             "type" : "string"
           }
-        }
+        },
+        "required" : [ "abbreviation", "city", "name" ]
       },
       "TeamSeasonSummary" : {
         "type" : "object",
         "properties" : {
           "conference" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "conferenceName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "losses" : {
             "type" : "integer",
@@ -1442,14 +1479,15 @@
             "type" : "string"
           },
           "ties" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32"
           },
           "wins" : {
             "type" : "integer",
             "format" : "int32"
           }
-        }
+        },
+        "required" : [ "conference", "conferenceName", "losses", "season", "ties", "wins" ]
       },
       "TeamSummary" : {
         "type" : "object",
@@ -1461,10 +1499,10 @@
             "type" : "string"
           },
           "conference" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "conferenceName" : {
-            "type" : "string"
+            "type" : [ "string", "null" ]
           },
           "fullName" : {
             "type" : "string"
@@ -1477,14 +1515,15 @@
             "type" : "string"
           },
           "ties" : {
-            "type" : "integer",
+            "type" : [ "integer", "null" ],
             "format" : "int32"
           },
           "wins" : {
             "type" : "integer",
             "format" : "int32"
           }
-        }
+        },
+        "required" : [ "abbreviation", "city", "conference", "conferenceName", "fullName", "losses", "name", "ties", "wins" ]
       },
       "Trend" : {
         "type" : "object",
@@ -1511,7 +1550,8 @@
               "type" : "string"
             }
           }
-        }
+        },
+        "required" : [ "league", "player", "points", "seasonType", "stats" ]
       },
       "TrendPoint" : {
         "type" : "object",
@@ -1523,10 +1563,11 @@
           "values" : {
             "type" : "object",
             "additionalProperties" : {
-              "type" : "number"
+              "type" : [ "number", "null" ]
             }
           }
-        }
+        },
+        "required" : [ "season", "values" ]
       }
     }
   }

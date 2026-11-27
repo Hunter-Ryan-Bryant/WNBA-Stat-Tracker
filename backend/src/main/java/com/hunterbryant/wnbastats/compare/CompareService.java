@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -36,7 +37,7 @@ public class CompareService {
     public record ComparedPlayer(
             PlayerRef player,
             @Schema(description = "The compared line; null if the player has no stats for that season")
-            StatLine line,
+            @Nullable StatLine line,
             @Schema(description = "Every season in this league, for trend charts") List<TrendPoint> trend) {
     }
 
