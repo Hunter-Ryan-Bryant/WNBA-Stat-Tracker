@@ -1,15 +1,41 @@
-# Production: connection details come from environment variables
-# (wired from the managed database in render.yaml).
+# Production (the Docker image sets SPRING_PROFILES_ACTIVE=prod).
+#
+# Database: set DATABASE_URL (postgres://user:pass@host:port/db, as Render/Neon/Railway provide;
+# see DatabaseUrlEnvironmentPostProcessor), or the standard SPRING_DATASOURCE_URL /
+# SPRING_DATASOURCE_USERNAME / SPRING_DATASOURCE_PASSWORD variables.
+#
+# Frontend origin for CORS: APP_CORS_ALLOWED_ORIGINS=https://your-site.example (comma-separated).
 spring:
   datasource:
-    url: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}
-    username: ${DB_USER}
-    password: ${DB_PASSWORD}
     hikari:
-      maximum-pool-size: 5
+      maximum-pool-size: 5     # free-tier databases allow few connections
+      minimum-idle: 1
   docker:
     compose:
       enabled: false
+  main:
+    banner-mode: off
+
+# Import the data bundled in the image on startup; unchanged seasons are skipped by checksum,
+# so restarts and redeploys are cheap.
+app:
+  import:
+    enabled: true
+    location: file:/app/data/
 
 server:
   port: ${PORT:8080}
+  # Behind the host's TLS-terminating proxy: honour X-Forwarded-* so generated URLs are https.
+  forward-headers-strategy: framework
+
+management:
+  endpoint:
+    health:
+      show-details: never
+
+# The API docs and Swagger UI are deliberately public: this is a read-only demo API.
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

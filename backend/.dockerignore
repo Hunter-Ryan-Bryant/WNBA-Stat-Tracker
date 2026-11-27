@@ -1,0 +1,12 @@
+# Build output and local tooling never belong in the image build context.
+target/
+.mvn/wrapper/maven-wrapper.jar
+*.iml
+.idea/
+.vscode/
+.classpath
+.project
+.settings/
+*.log
+Dockerfile
+.dockerignore

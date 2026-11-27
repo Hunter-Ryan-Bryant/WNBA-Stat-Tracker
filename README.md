@@ -93,6 +93,13 @@ cd backend
 The dev database keeps running between restarts; stop it with `docker compose down`
 from the repo root (add `-v` to wipe its data).
 
+## Deployment
+
+The API ships as a single Docker image that needs only a `DATABASE_URL`. It migrates its
+schema and imports its bundled data on startup. A [Render Blueprint](render.yaml) deploys it
+after CI passes, and CI smoke-tests the production image on every push. See
+[docs/deployment.md](docs/deployment.md) for configuration, free-tier caveats and startup tuning.
+
 Frontend setup will be documented here when it lands.
 
 ## License
