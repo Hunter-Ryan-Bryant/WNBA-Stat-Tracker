@@ -69,3 +69,21 @@ export function formatCoverage(coverage: Coverage): string | null {
 export function formatTeams(teams: string[]): string {
   return teams.length ? teams.join(' / ') : EMPTY;
 }
+
+/** "31–13", or "10–5–2" when the sport records ties. */
+export function formatRecord(record: { wins: number; losses: number; ties: number | null }): string {
+  return [record.wins, record.losses, ...(record.ties === null ? [] : [record.ties])].join('–');
+}
+
+/** Wins as a share of decided games; null before any game has been played. */
+export function winShare(record: { wins: number; losses: number }): number | null {
+  const games = record.wins + record.losses;
+  return games === 0 ? null : record.wins / games;
+}
+
+/** 1 → "1st", 2 → "2nd", 11 → "11th", 23 → "23rd". */
+export function ordinal(n: number): string {
+  const teen = n % 100 >= 11 && n % 100 <= 13;
+  const suffix = teen ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
+  return `${n}${suffix}`;
+}

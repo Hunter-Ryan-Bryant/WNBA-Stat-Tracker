@@ -7,11 +7,14 @@ import { Loading } from './components/states';
 import { LeagueLayout } from './league/LeagueLayout';
 import { HomePage } from './pages/HomePage';
 import { PlayersPage } from './pages/PlayersPage';
+import { StandingsPage } from './pages/StandingsPage';
 import { StatsPage } from './pages/StatsPage';
+import { TeamsPage } from './pages/TeamsPage';
 
 /**
  * League-scoped pages live under /:league (leagues own their teams, seasons and stats); players
- * are global, so /players sits beside it. The player page is code-split: it carries the charts.
+ * are global, so /players sits beside it. Pages with charts (player, team, compare) are
+ * code-split, so the charting library only loads when one is opened.
  */
 export const routes: RouteObject[] = [
   {
@@ -33,6 +36,16 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <HomePage /> },
           { path: 'stats', element: <StatsPage /> },
+          { path: 'teams', element: <TeamsPage /> },
+          {
+            path: 'teams/:team',
+            lazy: async () => ({ Component: (await import('./pages/TeamPage')).TeamPage }),
+          },
+          { path: 'standings', element: <StandingsPage /> },
+          {
+            path: 'compare',
+            lazy: async () => ({ Component: (await import('./pages/ComparePage')).ComparePage }),
+          },
         ],
       },
       { path: '*', element: <NotFound /> },

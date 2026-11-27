@@ -20,6 +20,9 @@ export type PlayerDetail = Schemas['PlayerDetail'];
 export type PlayerLeague = Schemas['PlayerLeague'];
 export type PlayerSeason = Schemas['PlayerSeason'];
 export type PlayerPage = Schemas['PageResponsePlayerSummary'];
+export type Comparison = Schemas['Comparison'];
+export type TeamDetail = Schemas['TeamDetail'];
+export type TeamSeasonSummary = Schemas['TeamSeasonSummary'];
 
 /** Stat key to value, as every stat-bearing response carries it. Null means "undefined" (e.g. 0/0). */
 export type StatValues = Record<string, number | null>;

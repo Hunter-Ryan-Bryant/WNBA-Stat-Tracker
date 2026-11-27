@@ -22,6 +22,9 @@ export interface Problem {
   status?: number;
   detail?: string;
   errors?: { parameter: string; message: string }[];
+  /** On a 404: what kind of thing was missing ("player") and which ("a, b"). */
+  resource?: string;
+  key?: string;
 }
 
 /** A non-2xx response. Network failures stay as the browser's TypeError. */

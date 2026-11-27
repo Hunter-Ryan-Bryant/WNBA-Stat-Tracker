@@ -1,4 +1,5 @@
 import type {
+  Comparison,
   League,
   Leaders,
   PlayerDetail,
@@ -9,7 +10,11 @@ import type {
   StatField,
   StatFields,
   StatsPage,
+  StatLine,
   StatValues,
+  TeamDetail,
+  TeamSeasonSummary,
+  TeamSummary,
 } from '../api/types';
 
 export function league(overrides: Partial<League> = {}): League {
@@ -211,3 +216,163 @@ export const playerPage: PlayerPage = {
   totalElements: 2,
   totalPages: 1,
 };
+
+export const teams: TeamSummary[] = [
+  {
+    abbreviation: 'HBR',
+    city: 'Harbor City',
+    name: 'Hurricanes',
+    fullName: 'Harbor City Hurricanes',
+    conference: 'EAST',
+    conferenceName: 'Eastern Conference',
+    wins: 31,
+    losses: 13,
+    ties: null,
+  },
+  {
+    abbreviation: 'MVS',
+    city: 'Mesa Vista',
+    name: 'Suns',
+    fullName: 'Mesa Vista Suns',
+    conference: 'WEST',
+    conferenceName: 'Western Conference',
+    wins: 23,
+    losses: 21,
+    ties: null,
+  },
+];
+
+export const teamDetail: TeamDetail = {
+  abbreviation: 'HBR',
+  city: 'Harbor City',
+  name: 'Hurricanes',
+  fullName: 'Harbor City Hurricanes',
+  season: '2025',
+  seasonType: 'REGULAR',
+  conference: 'EAST',
+  conferenceName: 'Eastern Conference',
+  wins: 31,
+  losses: 13,
+  ties: null,
+  standing: { groupCode: 'EAST', groupName: 'Eastern Conference', rank: 2, values: { wins: 31, losses: 13 } },
+};
+
+export function statLine(
+  slug: string,
+  name: string,
+  stats: StatValues,
+  season: string | null = '2025',
+): StatLine {
+  return { player: { slug, name }, season, teams: ['HBR'], position: 'G', seasonsPlayed: null, stats };
+}
+
+/** Deliberately not in points order: the page sorts it. */
+export const roster: StatLine[] = [
+  statLine('avery-reyes', 'Avery Reyes', {
+    games: 40,
+    mpg: 30.4,
+    ppg: 10.3,
+    rpg: 2.2,
+    points: 412,
+    fg3_pct: 0.355,
+  }),
+  statLine('casey-okonkwo', 'Casey Okonkwo', {
+    games: 42,
+    mpg: 30.2,
+    ppg: 14.9,
+    rpg: 7.7,
+    points: 626,
+    fg3_pct: 0.324,
+  }),
+  statLine('dana-yarborough', 'Dana Yarborough', {
+    games: 44,
+    mpg: 16.7,
+    ppg: 6,
+    rpg: 4.5,
+    points: 264,
+    fg3_pct: null,
+  }),
+];
+
+export const teamHistory: TeamSeasonSummary[] = [
+  {
+    season: '2025',
+    conference: 'EAST',
+    conferenceName: 'Eastern Conference',
+    wins: 31,
+    losses: 13,
+    ties: null,
+  },
+  {
+    season: '2024',
+    conference: 'EAST',
+    conferenceName: 'Eastern Conference',
+    wins: 24,
+    losses: 16,
+    ties: null,
+  },
+  {
+    season: '2023',
+    conference: 'EAST',
+    conferenceName: 'Eastern Conference',
+    wins: 26,
+    losses: 14,
+    ties: null,
+  },
+];
+
+/** Compared players by slug. Hayden Nakamura missed 2024, so their line is null. */
+export const comparedPlayers: Record<string, Comparison['players'][number]> = {
+  'jordan-abernathy': {
+    player: { slug: 'jordan-abernathy', name: 'Jordan Abernathy' },
+    line: statLine(
+      'jordan-abernathy',
+      'Jordan Abernathy',
+      { games: 37, mpg: 27.6, ppg: 12.4, rpg: 2.4, points: 459, fg3_pct: 0.381 },
+      '2024',
+    ),
+    trend: [
+      { season: '2023', values: { ppg: 12, rpg: 2.8 } },
+      { season: '2024', values: { ppg: 12.4, rpg: 2.4 } },
+    ],
+  },
+  'hayden-nakamura': {
+    player: { slug: 'hayden-nakamura', name: 'Hayden Nakamura' },
+    line: null,
+    trend: [{ season: '2023', values: { ppg: 11.5, rpg: 4.1 } }],
+  },
+  'emerson-sorensen': {
+    player: { slug: 'emerson-sorensen', name: 'Emerson Sorensen' },
+    line: statLine(
+      'emerson-sorensen',
+      'Emerson Sorensen',
+      { games: 35, mpg: 12.7, ppg: 3.6, rpg: 2.5, points: 126, fg3_pct: null },
+      '2024',
+    ),
+    trend: [
+      { season: '2023', values: { ppg: 5.2, rpg: 3 } },
+      { season: '2024', values: { ppg: 3.6, rpg: 2.5 } },
+    ],
+  },
+  'blake-beaumont': {
+    player: { slug: 'blake-beaumont', name: 'Blake Beaumont' },
+    line: statLine(
+      'blake-beaumont',
+      'Blake Beaumont',
+      { games: 34, mpg: 30.4, ppg: 14.6, rpg: 2.7, points: 496, fg3_pct: 0.354 },
+      '2024',
+    ),
+    trend: [{ season: '2024', values: { ppg: 14.6, rpg: 2.7 } }],
+  },
+};
+
+export function comparison(slugs: string[], season: string): Comparison {
+  return {
+    league: 'wnba',
+    season,
+    seasonType: 'REGULAR',
+    coverage: { fromSeason: '2023', toSeason: '2025' },
+    fields: basketballFields.fields,
+    players: slugs.flatMap((slug) => comparedPlayers[slug] ?? []),
+  };
+}

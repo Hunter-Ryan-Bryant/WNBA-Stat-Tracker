@@ -33,13 +33,19 @@ export function AppLayout() {
             <img src="/favicon.svg" alt="" className="size-6" />
             WNBA Stats
           </NavLink>
-          <nav aria-label="Main" className="flex flex-1 gap-1 text-sm">
+          <nav
+            aria-label="Main"
+            className="-mx-3 flex flex-1 basis-full flex-wrap gap-1 text-sm sm:mx-0 sm:basis-auto"
+          >
             {active && (
               <>
                 <MainLink to={`/${active}`} end>
                   Home
                 </MainLink>
                 <MainLink to={`/${active}/stats`}>Stats</MainLink>
+                <MainLink to={`/${active}/teams`}>Teams</MainLink>
+                <MainLink to={`/${active}/standings`}>Standings</MainLink>
+                <MainLink to={`/${active}/compare`}>Compare</MainLink>
               </>
             )}
             <MainLink to="/players">Players</MainLink>

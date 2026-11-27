@@ -30,6 +30,26 @@ describe('routing', () => {
   });
 });
 
+describe('navigation', () => {
+  it('links to every section of the active league', async () => {
+    renderApp('/wnba');
+    const nav = await screen.findByRole('navigation', { name: 'Main' });
+    await within(nav).findByRole('link', { name: 'Stats' });
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => [link.textContent, link.getAttribute('href')]),
+    ).toEqual([
+      ['Home', '/wnba'],
+      ['Stats', '/wnba/stats'],
+      ['Teams', '/wnba/teams'],
+      ['Standings', '/wnba/standings'],
+      ['Compare', '/wnba/compare'],
+      ['Players', '/players'],
+    ]);
+  });
+});
+
 describe('league switcher', () => {
   it('is hidden while there is only one league', async () => {
     renderApp('/wnba');

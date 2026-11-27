@@ -10,7 +10,11 @@
   --accent: #c2410c;
   --accent-soft: #ffedd5;
   --row-alt: #f5f5f4;
+  /* Chart series, in fixed order (validated for colour-vision deficiency on the card surface). */
   --chart-1: #ea580c;
+  --chart-2: #257de0;
+  --chart-3: #00b894;
+  --chart-4: #6a4ce2;
   --chart-grid: #e7e5e4;
   color-scheme: light;
 }
@@ -26,6 +30,9 @@
     --accent-soft: #431407;
     --row-alt: #171412;
     --chart-1: #f06a14;
+    --chart-2: #338ced;
+    --chart-3: #00a888;
+    --chart-4: #9887ef;
     --chart-grid: #292524;
     color-scheme: dark;
   }
@@ -40,6 +47,10 @@
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-row-alt: var(--row-alt);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
 }
 
 body {

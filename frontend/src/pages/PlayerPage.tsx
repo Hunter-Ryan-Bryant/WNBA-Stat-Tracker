@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useId, useMemo, useState } from 'react';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { isNotFound } from '../api/client';
 import { queries } from '../api/queries';
 import type { PlayerDetail, PlayerLeague, StatValues } from '../api/types';
@@ -111,7 +111,12 @@ export function PlayerPage() {
         />
       )}
       {section ? (
-        <LeagueSection key={section.league} section={section} playerName={player.data.displayName} />
+        <LeagueSection
+          key={section.league}
+          section={section}
+          playerName={player.data.displayName}
+          playerSlug={player.data.slug}
+        />
       ) : (
         <p className="text-muted">No stats recorded yet.</p>
       )}
@@ -153,7 +158,15 @@ function Bio({ player, latest }: { player: PlayerDetail; latest: PlayerLeague | 
 }
 
 /** A player's seasons in one league: table plus trend chart, both driven by that league's fields. */
-function LeagueSection({ section, playerName }: { section: PlayerLeague; playerName: string }) {
+function LeagueSection({
+  section,
+  playerName,
+  playerSlug,
+}: {
+  section: PlayerLeague;
+  playerName: string;
+  playerSlug: string;
+}) {
   const fields = useQuery(queries.fields(section.league));
   const [viewId, setViewId] = useState<string>();
   const [chartKey, setChartKey] = useState<string>();
@@ -183,6 +196,12 @@ function LeagueSection({ section, playerName }: { section: PlayerLeague; playerN
         <h2 id={headingId} className="text-xl font-semibold">
           {section.leagueName} · Regular season
         </h2>
+        <Link
+          to={`/${section.league}/compare?players=${playerSlug}`}
+          className="rounded-md border border-line px-3 py-1.5 text-sm hover:border-accent hover:text-accent"
+        >
+          Compare with…
+        </Link>
         {views.length > 1 && (
           <Segmented
             label="Columns"
@@ -223,7 +242,10 @@ function LeagueSection({ section, playerName }: { section: PlayerLeague; playerN
             />
           }
         >
-          <TrendChart field={chartField} points={section.seasons} />
+          <TrendChart
+            field={chartField}
+            series={[{ id: section.league, label: playerName, points: section.seasons }]}
+          />
         </Card>
       )}
     </section>

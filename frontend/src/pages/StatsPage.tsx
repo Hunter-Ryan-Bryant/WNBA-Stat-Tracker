@@ -5,6 +5,7 @@ import { queries } from '../api/queries';
 import type { RankedStatLine, StatsQuery } from '../api/types';
 import { Segmented, SelectField } from '../components/controls';
 import { Pagination } from '../components/Pagination';
+import { SeasonSelect } from '../components/SeasonSelect';
 import { EmptyState, ErrorMessage, TableSkeleton } from '../components/states';
 import { StatTable, type LeadingColumn } from '../components/StatTable';
 import { useLeague } from '../league/LeagueContext';
@@ -90,7 +91,6 @@ export function StatsPage() {
     size: PAGE_SIZE,
   };
   const stats = useQuery(queries.stats(league.code, query));
-  const seasons = useQuery(queries.seasons(league.code));
   const teams = useQuery({ ...queries.teams(league.code, season), enabled: !career });
 
   const leading = useMemo(
@@ -128,14 +128,10 @@ export function StatsPage() {
           ]}
           onChange={(value) => update({ scope: value === 'career' ? 'career' : null })}
         />
-        <SelectField
-          label="Season"
-          value={season ?? ALL}
+        <SeasonSelect
+          league={league.code}
+          value={season}
           disabled={career}
-          options={[
-            { value: ALL, label: 'Latest' },
-            ...(seasons.data ?? []).map((s) => ({ value: s.label, label: s.label })),
-          ]}
           onChange={(value) => update({ season: value, team: null })}
         />
         {!career && (

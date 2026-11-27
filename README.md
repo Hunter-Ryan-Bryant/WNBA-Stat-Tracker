@@ -7,9 +7,10 @@ player comparisons.
 The core is league- and sport-agnostic: each sport plugs in as a module, so more
 leagues (including other sports) can be added without rewriting the core.
 
-> **Status:** in active development. The API is live at
-> [wnba-stats-api.onrender.com](https://wnba-stats-api.onrender.com) (interactive docs); the web
-> app deploys alongside it. Teams, standings and player comparison pages are next.
+> **Status:** all v1 features are built: player stats and profiles, leaderboards, teams and
+> standings, and player comparison. The API is live at
+> [wnba-stats-api.onrender.com](https://wnba-stats-api.onrender.com) (interactive docs), and the web
+> app deploys alongside it. It currently serves a fictional sample dataset; real data comes next.
 
 ## Tech stack
 
@@ -90,6 +91,9 @@ A React single-page app (TypeScript, Vite, TanStack Query and Table, Recharts, T
   every view can be shared and the back button works. Sorting and paging happen on the server.
 - **Built for a sleeping API.** The free host sleeps when idle. Requests retry with backoff for
   network errors and 5xx (never for 4xx), and a banner explains the wait during a cold start.
+- **Charts only where they help.** Trend lines for players, teams and comparisons, each with an
+  exact-value table alongside. Series colours were checked for colour-vision deficiency in light
+  and dark mode, and charting code loads only on the pages that use it.
 - **Tested with Vitest, React Testing Library and MSW**, which mocks the API at the network level.
   Tests render the real route tree.
 

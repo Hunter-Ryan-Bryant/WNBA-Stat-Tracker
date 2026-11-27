@@ -76,6 +76,56 @@ export const queries = {
         ),
     }),
 
+  team: (league: string, team: string, season?: string) =>
+    queryOptions({
+      queryKey: ['team', league, team, season ?? null],
+      queryFn: ({ signal }) =>
+        unwrap(
+          api.GET('/api/v1/leagues/{league}/teams/{team}', {
+            params: { path: { league, team }, query: { season } },
+            signal,
+          }),
+        ),
+    }),
+
+  roster: (league: string, team: string, season?: string) =>
+    queryOptions({
+      queryKey: ['roster', league, team, season ?? null],
+      queryFn: ({ signal }) =>
+        unwrap(
+          api.GET('/api/v1/leagues/{league}/teams/{team}/roster', {
+            params: { path: { league, team }, query: { season } },
+            signal,
+          }),
+        ),
+    }),
+
+  teamHistory: (league: string, team: string) =>
+    queryOptions({
+      queryKey: ['teamHistory', league, team],
+      queryFn: ({ signal }) =>
+        unwrap(
+          api.GET('/api/v1/leagues/{league}/teams/{team}/history', {
+            params: { path: { league, team } },
+            signal,
+          }),
+        ),
+    }),
+
+  /** `season` is a season label, 'career', or undefined for the latest season. */
+  compare: (league: string, players: string[], season?: string) =>
+    queryOptions({
+      queryKey: ['compare', league, players, season ?? null],
+      queryFn: ({ signal }) =>
+        unwrap(
+          api.GET('/api/v1/leagues/{league}/compare', {
+            params: { path: { league }, query: { players, season } },
+            signal,
+          }),
+        ),
+      placeholderData: keepPreviousData,
+    }),
+
   playerSearch: (query: PlayerSearchQuery) =>
     queryOptions({
       queryKey: ['players', query],
