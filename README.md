@@ -101,7 +101,15 @@ league sharing a player.
 
 ## Running locally
 
-Prerequisites: JDK 25+, Node 24+, and Docker.
+Prerequisites:
+
+| Tool | Version | Notes |
+|------|---------|-------|
+| JDK | 25+ | e.g. Eclipse Temurin. Maven isn't needed: the wrapper (`./mvnw`, or `mvnw.cmd` on Windows) downloads it. |
+| Node.js | 24+ | `frontend/.node-version` pins the version CI uses. |
+| Docker | any recent | Docker Desktop on Windows/macOS. It must be running: the API starts Postgres in a container, and the backend tests use Testcontainers. |
+
+For the end-to-end tests, also install the browser once: `cd frontend && npx playwright install chromium`.
 
 ```bash
 cd backend && ./mvnw spring-boot:run      # starts Postgres in Docker, imports the sample data, serves :8080
