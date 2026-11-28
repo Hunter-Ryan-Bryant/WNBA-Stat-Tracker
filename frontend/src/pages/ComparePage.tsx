@@ -268,6 +268,7 @@ function CompareTrend({
       action={
         <SelectField
           label="Stat"
+          width="w-56"
           value={field.key}
           options={chartable.map((f) => ({ value: f.key, label: f.label }))}
           onChange={onStat}

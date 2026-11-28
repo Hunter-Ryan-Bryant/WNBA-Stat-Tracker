@@ -12,16 +12,19 @@ export function SelectField({
   options,
   onChange,
   disabled,
+  width = 'w-40',
 }: {
   label: string;
   value: string;
   options: Option[];
   onChange: (value: string) => void;
   disabled?: boolean;
+  /** A fixed width, so the layout doesn't shift when options load. */
+  width?: string;
 }) {
   const id = useId();
   return (
-    <div className="flex flex-col gap-1">
+    <div className={`flex flex-col gap-1 ${width}`}>
       <label htmlFor={id} className="text-xs font-medium text-muted">
         {label}
       </label>
@@ -30,7 +33,7 @@ export function SelectField({
         value={value}
         disabled={disabled}
         onChange={(event) => onChange(event.target.value)}
-        className="rounded-md border border-line bg-card px-2 py-1.5 text-sm disabled:opacity-50"
+        className="w-full rounded-md border border-line bg-card px-2 py-1.5 text-sm disabled:opacity-50"
       >
         {options.map((option) => (
           <option key={option.value} value={option.value}>

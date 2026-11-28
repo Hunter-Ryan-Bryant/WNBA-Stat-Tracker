@@ -236,6 +236,7 @@ function LeagueSection({
           action={
             <SelectField
               label="Stat"
+              width="w-56"
               value={chartField.key}
               options={chartable.map((f) => ({ value: f.key, label: f.label }))}
               onChange={setChartKey}

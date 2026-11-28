@@ -26,6 +26,7 @@ export function SeasonSelect({
   return (
     <SelectField
       label="Season"
+      width="w-28"
       value={value ?? LATEST}
       disabled={disabled}
       options={[

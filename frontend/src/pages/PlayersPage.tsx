@@ -34,6 +34,7 @@ export function PlayersPage() {
         {leagues.data && leagues.data.length > 1 && (
           <SelectField
             label="League"
+            width="w-56"
             value={league}
             options={[
               { value: '', label: 'All leagues' },

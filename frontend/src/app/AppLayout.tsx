@@ -5,10 +5,14 @@ import { queries } from '../api/queries';
 import type { League } from '../api/types';
 import { ApiWakeBanner } from '../components/ApiWakeBanner';
 
-/** The league the nav links point at: the current route's, else the default league. */
+/**
+ * The league the nav links point at: the current route's, else the default league. A route's
+ * league is used before the league list loads, so the header doesn't change shape (and push the
+ * page down) once it arrives; an unknown code gets the not-found page anyway.
+ */
 function useActiveLeague(leagues: League[] | undefined): string | undefined {
   const { league } = useParams();
-  if (league && leagues?.some((candidate) => candidate.code === league)) {
+  if (league && (!leagues || leagues.some((candidate) => candidate.code === league))) {
     return league;
   }
   return leagues?.find((candidate) => candidate.defaultLeague)?.code ?? leagues?.[0]?.code;
@@ -56,7 +60,7 @@ export function AppLayout() {
           )}
         </div>
       </header>
-      <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
+      <main id="main" className="mx-auto min-h-svh w-full max-w-6xl flex-1 px-4 py-6">
         <Outlet />
       </main>
       <footer className="space-y-1 border-t border-line py-6 text-center text-xs text-muted">

@@ -137,6 +137,7 @@ export function StatsPage() {
         {!career && (
           <SelectField
             label="Team"
+            width="w-56"
             value={team ?? ALL}
             options={[
               { value: ALL, label: 'All teams' },
@@ -147,6 +148,7 @@ export function StatsPage() {
         )}
         <SelectField
           label="Position"
+          width="w-36"
           value={position ?? ALL}
           options={[
             { value: ALL, label: 'All positions' },

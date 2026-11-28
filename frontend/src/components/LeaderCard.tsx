@@ -12,9 +12,8 @@ export function LeaderCard({ board, league }: { board: LeaderBoard; league: stri
         <Link
           to={`/${league}/stats?sort=${encodeURIComponent(field.key)}`}
           className="text-xs text-accent hover:underline"
-          aria-label={`Full ${field.label} leaderboard`}
         >
-          All
+          All<span className="sr-only"> {field.label} leaders</span>
         </Link>
       </header>
       {leaders.length === 0 ? (
