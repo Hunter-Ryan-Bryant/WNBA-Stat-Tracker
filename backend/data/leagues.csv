@@ -1,0 +1,2 @@
+code,name,sport,country,season_types,is_default,attribution,attribution_url
+wnba,WNBA,basketball,USA,REGULAR,true,Stats from ESPN via the wehoop project (CC BY 4.0),https://github.com/sportsdataverse/wehoop-wnba-data

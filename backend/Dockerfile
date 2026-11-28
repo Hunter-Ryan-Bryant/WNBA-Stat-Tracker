@@ -3,8 +3,8 @@
 # Production image for the API. Build from the backend/ directory:
 #   docker build -t wnba-stats-api backend
 #
-# DATA_DIR selects the CSV dataset bundled into the image and imported on startup
-# (default: the fictional sample data; point it at a real dataset directory once one exists).
+# DATA_DIR selects the CSV dataset bundled into the image and imported on startup: `data` (the real
+# WNBA dataset, built by tools/convert/wehoop.mjs) by default, or `sample-data` for the fictional one.
 
 # ---- Build -------------------------------------------------------------------------------------
 FROM maven:3.9-eclipse-temurin-25 AS build
@@ -31,7 +31,7 @@ COPY --from=build /workspace/extracted/spring-boot-loader/ ./
 COPY --from=build /workspace/extracted/snapshot-dependencies/ ./
 COPY --from=build /workspace/extracted/application/ ./
 
-ARG DATA_DIR=sample-data
+ARG DATA_DIR=data
 COPY ${DATA_DIR}/ /app/data/
 
 # Small hosts (Render free: 0.1 CPU / 512 MB): cap heap to the container, use the lightest GC,

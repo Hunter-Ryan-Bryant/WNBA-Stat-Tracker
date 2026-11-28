@@ -17,11 +17,13 @@ spring:
     banner-mode: off
 
 # Import the data bundled in the image on startup; unchanged seasons are skipped by checksum,
-# so restarts and redeploys are cheap.
+# so restarts and redeploys are cheap. Prune then removes anything the bundled dataset no longer
+# contains (e.g. when switching datasets), but only after a complete, clean import.
 app:
   import:
     enabled: true
     location: file:/app/data/
+    prune: true
 
 server:
   port: ${PORT:8080}

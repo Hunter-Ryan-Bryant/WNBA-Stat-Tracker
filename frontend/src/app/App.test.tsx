@@ -50,6 +50,14 @@ describe('navigation', () => {
   });
 });
 
+describe('footer', () => {
+  it('credits the active league’s data source', async () => {
+    renderApp('/wnba');
+    const credit = await screen.findByRole('link', { name: 'Stats from Example Source (CC BY 4.0)' });
+    expect(credit).toHaveAttribute('href', 'https://example.org/data');
+  });
+});
+
 describe('league switcher', () => {
   it('is hidden while there is only one league', async () => {
     renderApp('/wnba');

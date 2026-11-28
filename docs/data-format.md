@@ -56,8 +56,11 @@ same slug across seasons and leagues.
 | `country` | no | |
 | `season_types` | no | `\|`-separated list; default `REGULAR`. v1 accepts only `REGULAR` |
 | `is_default` | no | `true` for the league the site opens on; at most one |
+| `attribution` | no | credit for the data source, shown with the league's stats (≤ 300 characters) |
+| `attribution_url` | no | link for the credit; must be an `http(s)://` URL |
 
-Leagues and conferences are upserted and never deleted, because historical data refers to them.
+Leagues and conferences are upserted. An import never deletes them, because historical data
+refers to them; to remove what a dataset no longer contains, see `app.import.prune` below.
 
 ### `{league}/conferences.csv` (optional)
 
@@ -168,6 +171,9 @@ checksum, so restarts are cheap.
 # Dev profile: imports backend/sample-data/ (fictional) automatically
 ./mvnw spring-boot:run
 
+# Dev profile on the real dataset instead (backend/data/)
+APP_IMPORT_LOCATION=file:./data/ ./mvnw spring-boot:run
+
 # One-off CLI run against a directory, re-importing even unchanged seasons, then exit
 java -jar app.jar --app.import.enabled=true --app.import.location=file:/path/to/data/ \
   --app.import.force=true --app.import.exit-after=true
@@ -182,6 +188,13 @@ java -jar app.jar --app.import.enabled=true --app.import.location=file:/path/to/
 | `app.import.force` | `false` | re-import unchanged seasons |
 | `app.import.exit-after` | `false` | exit when done (exit code 1 on any failure) |
 | `app.import.fail-on-error` | `true` | stop startup if any season fails |
+| `app.import.prune` | `false` (`true` in `prod`) | afterwards, delete leagues, seasons, teams and players the dataset no longer contains |
+
+**Prune** makes the database match the dataset exactly, e.g. when a deployment switches from the
+sample data to real data. It deletes leagues missing from `leagues.csv`, seasons with no directory,
+and teams and players left with no seasons or stints. For safety it only runs after a complete,
+clean import of every league and season: never after a failure, or when `leagues`/`seasons`
+filters are set.
 
 ## Adding a sport
 

@@ -39,9 +39,9 @@ services:
         fromDatabase:
           name: wnba-stats-db
           property: connectionString
-      # The frontend's URL, e.g. https://wnba-stats-web.onrender.com (comma-separate several).
+      # The frontend's public URL (comma-separate several). Browsers block its API calls without it.
       - key: APP_CORS_ALLOWED_ORIGINS
-        sync: false
+        value: https://wnba-stats-web.onrender.com
 
   # The React frontend: a static build served from Render's CDN.
   - type: web

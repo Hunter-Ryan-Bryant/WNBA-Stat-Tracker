@@ -17,6 +17,7 @@ function useActiveLeague(leagues: League[] | undefined): string | undefined {
 export function AppLayout() {
   const leagues = useQuery(queries.leagues());
   const active = useActiveLeague(leagues.data);
+  const activeLeague = leagues.data?.find((league) => league.code === active);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -58,14 +59,27 @@ export function AppLayout() {
       <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
         <Outlet />
       </main>
-      <footer className="border-t border-line py-6 text-center text-xs text-muted">
-        Built with Spring Boot, PostgreSQL and React ·{' '}
-        <a
-          href="https://github.com/Hunter-Ryan-Bryant/WNBA-Stat-Tracker"
-          className="underline hover:text-ink"
-        >
-          Source on GitHub
-        </a>
+      <footer className="space-y-1 border-t border-line py-6 text-center text-xs text-muted">
+        {activeLeague?.attribution && (
+          <p>
+            {activeLeague.attributionUrl ? (
+              <a href={activeLeague.attributionUrl} className="underline hover:text-ink">
+                {activeLeague.attribution}
+              </a>
+            ) : (
+              activeLeague.attribution
+            )}
+          </p>
+        )}
+        <p>
+          Built with Spring Boot, PostgreSQL and React ·{' '}
+          <a
+            href="https://github.com/Hunter-Ryan-Bryant/WNBA-Stat-Tracker"
+            className="underline hover:text-ink"
+          >
+            Source on GitHub
+          </a>
+        </p>
       </footer>
     </div>
   );

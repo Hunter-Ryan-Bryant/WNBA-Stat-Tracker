@@ -878,6 +878,13 @@
       "LeagueResponse" : {
         "type" : "object",
         "properties" : {
+          "attribution" : {
+            "type" : [ "string", "null" ],
+            "description" : "Credit for the league's data source, to show alongside its stats"
+          },
+          "attributionUrl" : {
+            "type" : [ "string", "null" ]
+          },
           "code" : {
             "type" : "string"
           },
@@ -910,7 +917,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "code", "country", "coverage", "defaultLeague", "latestSeason", "name", "seasonTypes", "sport", "sportName" ]
+        "required" : [ "attribution", "attributionUrl", "code", "country", "coverage", "defaultLeague", "latestSeason", "name", "seasonTypes", "sport", "sportName" ]
       },
       "PageResponsePlayerSummary" : {
         "type" : "object",

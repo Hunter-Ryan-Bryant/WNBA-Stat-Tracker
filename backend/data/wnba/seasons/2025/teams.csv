@@ -1,0 +1,14 @@
+team,city,name,conference,wins,losses
+ATL,Atlanta,Dream,EAST,30,14
+CHI,Chicago,Sky,EAST,10,34
+CON,Connecticut,Sun,EAST,11,33
+DAL,Dallas,Wings,WEST,10,34
+GS,Golden State,Valkyries,WEST,23,21
+IND,Indiana,Fever,EAST,24,20
+LA,Los Angeles,Sparks,WEST,21,23
+LV,Las Vegas,Aces,WEST,30,14
+MIN,Minnesota,Lynx,WEST,34,10
+NY,New York,Liberty,EAST,27,17
+PHX,Phoenix,Mercury,WEST,27,17
+SEA,Seattle,Storm,WEST,23,21
+WSH,Washington,Mystics,EAST,16,28

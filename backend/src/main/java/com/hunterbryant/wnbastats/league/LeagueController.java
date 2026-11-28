@@ -4,6 +4,7 @@ import com.hunterbryant.wnbastats.season.Season;
 import com.hunterbryant.wnbastats.season.SeasonService;
 import com.hunterbryant.wnbastats.season.SeasonType;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 import org.jspecify.annotations.Nullable;
@@ -19,7 +20,10 @@ class LeagueController {
 
     record LeagueResponse(String code, String name, String sport, String sportName, @Nullable String country,
                           boolean defaultLeague, List<SeasonType> seasonTypes, @Nullable String latestSeason,
-                          SeasonService.Coverage coverage) {
+                          SeasonService.Coverage coverage,
+                          @Schema(description = "Credit for the league's data source, to show alongside its stats")
+                          @Nullable String attribution,
+                          @Nullable String attributionUrl) {
     }
 
     record SeasonResponse(String label, int startYear, @Nullable Integer gamesScheduledRegular, boolean latest) {
@@ -60,6 +64,7 @@ class LeagueController {
         SeasonService.Coverage coverage = seasons.coverage(league);
         return new LeagueResponse(league.getCode(), league.getName(), league.getSport(),
                 context.sport().displayName(), league.getCountry(), league.isDefaultLeague(),
-                league.getSeasonTypes().stream().sorted().toList(), coverage.toSeason(), coverage);
+                league.getSeasonTypes().stream().sorted().toList(), coverage.toSeason(), coverage,
+                league.getAttribution(), league.getAttributionUrl());
     }
 }

@@ -5,7 +5,10 @@ import com.hunterbryant.wnbastats.importer.ImportProperties.ImportOptions;
 import com.hunterbryant.wnbastats.importer.ImportReport.SeasonResult;
 import com.hunterbryant.wnbastats.league.League;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.io.support.ResourcePatternResolver;
@@ -22,12 +25,14 @@ public class DataImporter {
 
     private final LeagueCatalogImporter catalogImporter;
     private final SeasonImporter seasonImporter;
+    private final DataPruner pruner;
     private final ResourcePatternResolver resolver;
 
-    DataImporter(LeagueCatalogImporter catalogImporter, SeasonImporter seasonImporter,
+    DataImporter(LeagueCatalogImporter catalogImporter, SeasonImporter seasonImporter, DataPruner pruner,
                  ResourcePatternResolver resolver) {
         this.catalogImporter = catalogImporter;
         this.seasonImporter = seasonImporter;
+        this.pruner = pruner;
         this.resolver = resolver;
     }
 
@@ -44,11 +49,14 @@ public class DataImporter {
         }
 
         List<SeasonResult> results = new ArrayList<>();
+        Map<String, Set<String>> dataset = new LinkedHashMap<>();
         for (League league : leagues) {
+            List<String> labels = source.seasonLabels(league.getCode());
+            dataset.put(league.getCode(), Set.copyOf(labels));
             if (!options.includesLeague(league.getCode())) {
                 continue;
             }
-            for (String label : source.seasonLabels(league.getCode())) {
+            for (String label : labels) {
                 if (!options.includesSeason(label)) {
                     continue;
                 }
@@ -61,6 +69,16 @@ public class DataImporter {
         log.info("Import finished: {} imported, {} unchanged, {} failed",
                 report.count(ImportReport.Status.IMPORTED), report.count(ImportReport.Status.SKIPPED),
                 report.count(ImportReport.Status.FAILED));
+
+        if (options.prune()) {
+            if (!options.importsEverything()) {
+                log.warn("Prune skipped: it only runs when every league and season is imported");
+            } else if (report.hasFailures() || dataset.isEmpty()) {
+                log.warn("Prune skipped: the import was not complete and clean");
+            } else {
+                pruner.prune(dataset);
+            }
+        }
         return report;
     }
 

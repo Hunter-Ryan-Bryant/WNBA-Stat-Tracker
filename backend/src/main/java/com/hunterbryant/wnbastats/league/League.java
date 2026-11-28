@@ -36,6 +36,11 @@ public class League extends BaseEntity {
 
     private String country;
 
+    private String attribution;
+
+    @Column(name = "attribution_url")
+    private String attributionUrl;
+
     @Column(name = "is_default", nullable = false)
     private boolean defaultLeague;
 
@@ -65,6 +70,12 @@ public class League extends BaseEntity {
         this.seasonTypes.addAll(seasonTypes);
     }
 
+    /** Credit for the league's data source; both null when none is required. */
+    public void updateAttribution(String attribution, String attributionUrl) {
+        this.attribution = attribution;
+        this.attributionUrl = attributionUrl;
+    }
+
     public void markDefault(boolean defaultLeague) {
         this.defaultLeague = defaultLeague;
     }
@@ -83,6 +94,14 @@ public class League extends BaseEntity {
 
     public String getCountry() {
         return country;
+    }
+
+    public String getAttribution() {
+        return attribution;
+    }
+
+    public String getAttributionUrl() {
+        return attributionUrl;
     }
 
     public boolean isDefaultLeague() {

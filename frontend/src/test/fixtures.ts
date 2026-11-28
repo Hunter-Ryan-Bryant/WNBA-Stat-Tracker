@@ -28,6 +28,8 @@ export function league(overrides: Partial<League> = {}): League {
     seasonTypes: ['REGULAR'],
     latestSeason: '2025',
     coverage: { fromSeason: '2023', toSeason: '2025' },
+    attribution: 'Stats from Example Source (CC BY 4.0)',
+    attributionUrl: 'https://example.org/data',
     ...overrides,
   };
 }

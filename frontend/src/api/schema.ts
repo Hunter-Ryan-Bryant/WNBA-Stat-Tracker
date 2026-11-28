@@ -330,6 +330,9 @@ export interface components {
             seasonType: "REGULAR" | "PLAYOFFS";
         };
         LeagueResponse: {
+            /** @description Credit for the league's data source, to show alongside its stats */
+            attribution: string | null;
+            attributionUrl: string | null;
             code: string;
             country: string | null;
             coverage: components["schemas"]["Coverage"];

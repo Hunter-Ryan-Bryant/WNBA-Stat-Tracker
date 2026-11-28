@@ -36,8 +36,11 @@ class LeagueCatalogImporter {
     record ConferenceRow(String code, String name) {
     }
 
+    /** Matches the attribution columns in V4__league_attribution.sql. */
+    static final int ATTRIBUTION_MAX = 300;
+
     record LeagueRow(String code, String name, String sport, String country, Set<SeasonType> seasonTypes,
-                     boolean isDefault, List<ConferenceRow> conferences) {
+                     boolean isDefault, String attribution, String attributionUrl, List<ConferenceRow> conferences) {
     }
 
     private final LeagueRepository leagues;
@@ -81,6 +84,16 @@ class LeagueCatalogImporter {
             String country = row.optionalString("country");
             boolean isDefault = row.optionalBoolean("is_default", false);
             Set<SeasonType> seasonTypes = parseSeasonTypes(row);
+            String attribution = row.optionalString("attribution");
+            String attributionUrl = row.optionalString("attribution_url");
+            if (attribution != null && attribution.length() > ATTRIBUTION_MAX) {
+                row.error("attribution", "must be at most " + ATTRIBUTION_MAX + " characters");
+            }
+            if (attributionUrl != null && !attributionUrl.matches("^https?://\\S+$")) {
+                row.error("attribution_url", "must be an http(s) URL, got '" + attributionUrl + "'");
+            } else if (attributionUrl != null && attributionUrl.length() > ATTRIBUTION_MAX) {
+                row.error("attribution_url", "must be at most " + ATTRIBUTION_MAX + " characters");
+            }
 
             if (code != null) {
                 if (!ImportRules.SLUG.matcher(code).matches()) {
@@ -97,7 +110,8 @@ class LeagueCatalogImporter {
             }
             List<ConferenceRow> leagueConferences =
                     code == null ? List.of() : parseConferences(source, code, errors);
-            result.add(new LeagueRow(code, name, sport, country, seasonTypes, isDefault, leagueConferences));
+            result.add(new LeagueRow(code, name, sport, country, seasonTypes, isDefault, attribution, attributionUrl,
+                    leagueConferences));
         }
         if (csv.rows().isEmpty() && errors.isEmpty()) {
             errors.addFileError(LEAGUES_FILE, "lists no leagues");
@@ -164,6 +178,7 @@ class LeagueCatalogImporter {
             League league = leagues.findByCode(row.code())
                     .orElseGet(() -> new League(row.code(), row.name(), row.sport()));
             league.updateDetails(row.name(), row.sport(), row.country(), row.isDefault(), row.seasonTypes());
+            league.updateAttribution(row.attribution(), row.attributionUrl());
             league = leagues.save(league);
             for (ConferenceRow conferenceRow : row.conferences()) {
                 League owner = league;

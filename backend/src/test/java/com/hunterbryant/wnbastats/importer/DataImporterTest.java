@@ -13,7 +13,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Comparator;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -238,6 +240,85 @@ class DataImporterTest {
                 .containsExactly("wnba/seasons/2023/player_stats.csv:1 [fta] required column is missing");
     }
 
+    @Test
+    void storesTheLeaguesDataAttribution() {
+        Path data = copySampleData();
+        edit(data.resolve("leagues.csv"), "season_types,is_default\n", "season_types,is_default,attribution,attribution_url\n");
+        edit(data.resolve("leagues.csv"), "REGULAR,true\n", "REGULAR,true,\"Stats from Example, CC BY 4.0\",https://example.org/data\n");
+        edit(data.resolve("leagues.csv"), "REGULAR,false\n", "REGULAR,false,,\n");
+
+        assertThat(run(data, false).hasFailures()).isFalse();
+
+        assertThat(jdbc.queryForMap("select attribution, attribution_url from league where code = 'wnba'"))
+                .containsEntry("attribution", "Stats from Example, CC BY 4.0")
+                .containsEntry("attribution_url", "https://example.org/data");
+        assertThat(jdbc.queryForObject("select attribution from league where code = 'testbb'", String.class)).isNull();
+    }
+
+    @Test
+    void rejectsAnAttributionLinkThatIsNotAWebAddress() {
+        Path data = copySampleData();
+        edit(data.resolve("leagues.csv"), "season_types,is_default\n", "season_types,is_default,attribution_url\n");
+        edit(data.resolve("leagues.csv"), "REGULAR,true\n", "REGULAR,true,javascript:alert(1)\n");
+        edit(data.resolve("leagues.csv"), "REGULAR,false\n", "REGULAR,false,\n");
+
+        assertThat(run(data, false).catalogErrors()).singleElement().asString()
+                .contains("[attribution_url] must be an http(s) URL");
+    }
+
+    @Test
+    void pruningRemovesWhatTheDatasetNoLongerContains() {
+        run(SAMPLE_DATA, false);
+        Path data = withoutTestLeagueOrSeason2023();
+
+        ImportReport report = importer.importAll(ImportOptions.everything(data.toUri().toString()).pruning());
+
+        assertThat(report.hasFailures()).as("%s", report).isFalse();
+        assertThat(jdbc.queryForList("select code from league", String.class)).containsExactly("wnba");
+        assertThat(jdbc.queryForList("select label from season order by label", String.class))
+                .containsExactly("2024", "2025");
+        assertThat(count("select count(*) from team where abbreviation in ('ALP', 'BTA')")).isZero();
+        assertThat(count("select count(*) from player where slug = '" + SHARED + "'"))
+                .as("the shared player still has WNBA stints").isEqualTo(1);
+        assertThat(count("select count(*) from player p where not exists "
+                + "(select 1 from player_stint s where s.player_id = p.id)")).as("no orphaned players").isZero();
+        assertThat(count("select count(*) from import_run r where not exists "
+                + "(select 1 from season s where s.id = r.season_id)")).isZero();
+    }
+
+    @Test
+    void pruningIsOffByDefault() {
+        run(SAMPLE_DATA, false);
+
+        run(withoutTestLeagueOrSeason2023(), false);
+
+        assertThat(count("select count(*) from league")).isEqualTo(2);
+        assertThat(count("select count(*) from season")).isEqualTo(4);
+    }
+
+    @Test
+    void aFailedImportPrunesNothing() {
+        run(SAMPLE_DATA, false);
+        Path data = withoutTestLeagueOrSeason2023();
+        edit(data.resolve("wnba/seasons/2024/player_stats.csv"), ",ftm,fta\n", ",ftm,free_throws\n");
+
+        ImportReport report = importer.importAll(ImportOptions.everything(data.toUri().toString()).forced().pruning());
+
+        assertThat(report.hasFailures()).isTrue();
+        assertThat(count("select count(*) from league")).isEqualTo(2);
+        assertThat(count("select count(*) from season")).isEqualTo(4);
+    }
+
+    @Test
+    void aPartialImportPrunesNothing() {
+        run(SAMPLE_DATA, false);
+        Path data = withoutTestLeagueOrSeason2023();
+
+        importer.importAll(new ImportOptions(data.toUri().toString(), Set.of("wnba"), Set.of(), false, true));
+
+        assertThat(count("select count(*) from league")).isEqualTo(2);
+    }
+
     // ---- helpers ------------------------------------------------------------------------------
 
     private ImportReport run(Path root, boolean force) {
@@ -262,6 +343,29 @@ class DataImporterTest {
                 select count(*) from team_season ts join team t on t.id = ts.team_id
                 join season s on s.id = ts.season_id where t.abbreviation = ? and s.label = ?""",
                 Long.class, team, seasonLabel);
+    }
+
+    /** The sample data minus the second league and the 2023 WNBA season. */
+    private Path withoutTestLeagueOrSeason2023() {
+        Path data = copySampleData();
+        removeLinesContaining(data.resolve("leagues.csv"), "testbb,");
+        deleteRecursively(data.resolve("testbb"));
+        deleteRecursively(data.resolve("wnba/seasons/2023"));
+        return data;
+    }
+
+    private static void deleteRecursively(Path dir) {
+        try (Stream<Path> paths = Files.walk(dir)) {
+            paths.sorted(Comparator.reverseOrder()).forEach(path -> {
+                try {
+                    Files.delete(path);
+                } catch (IOException e) {
+                    throw new UncheckedIOException(e);
+                }
+            });
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     private Path copySampleData() {

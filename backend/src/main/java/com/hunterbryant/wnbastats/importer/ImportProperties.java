@@ -16,6 +16,8 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
  * @param force       re-import seasons even when their files are unchanged
  * @param exitAfter   exit once the import finishes (CLI mode); exit code 1 if anything failed
  * @param failOnError refuse to finish startup if any season failed validation
+ * @param prune       after a complete, clean import of everything, delete leagues, seasons, teams
+ *                    and players that the dataset no longer contains (see {@link DataPruner})
  */
 @ConfigurationProperties("app.import")
 public record ImportProperties(
@@ -25,14 +27,16 @@ public record ImportProperties(
         @DefaultValue List<String> seasons,
         boolean force,
         boolean exitAfter,
-        @DefaultValue("true") boolean failOnError) {
+        @DefaultValue("true") boolean failOnError,
+        boolean prune) {
 
     ImportOptions toOptions() {
-        return new ImportOptions(location, new TreeSet<>(leagues), new TreeSet<>(seasons), force);
+        return new ImportOptions(location, new TreeSet<>(leagues), new TreeSet<>(seasons), force, prune);
     }
 
     /** What to import. Empty league/season sets mean "everything found". */
-    public record ImportOptions(String location, Set<String> leagues, Set<String> seasons, boolean force) {
+    public record ImportOptions(String location, Set<String> leagues, Set<String> seasons, boolean force,
+                                boolean prune) {
 
         public ImportOptions {
             if (!location.endsWith("/")) {
@@ -43,11 +47,20 @@ public record ImportProperties(
         }
 
         public static ImportOptions everything(String location) {
-            return new ImportOptions(location, Set.of(), Set.of(), false);
+            return new ImportOptions(location, Set.of(), Set.of(), false, false);
         }
 
         public ImportOptions forced() {
-            return new ImportOptions(location, leagues, seasons, true);
+            return new ImportOptions(location, leagues, seasons, true, prune);
+        }
+
+        public ImportOptions pruning() {
+            return new ImportOptions(location, leagues, seasons, force, true);
+        }
+
+        /** Pruning is only safe when the import looked at every league and season. */
+        boolean importsEverything() {
+            return leagues.isEmpty() && seasons.isEmpty();
         }
 
         boolean includesLeague(String code) {

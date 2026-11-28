@@ -6,14 +6,18 @@ Render Blueprint, [render.yaml](../render.yaml).
 The API ships as one Docker image ([backend/Dockerfile](../backend/Dockerfile)) that needs
 only a PostgreSQL connection. On startup it runs the Flyway migrations, then imports the CSV
 dataset bundled in the image. Seasons whose files haven't changed are skipped by checksum, so
-an empty database fills itself and restarts are cheap.
+an empty database fills itself and restarts are cheap. Production also turns on **prune**
+(`app.import.prune`): after a complete, clean import it deletes leagues, seasons, teams and players
+the bundled dataset no longer contains, so switching datasets leaves nothing stale behind.
 
 ## The image
 
 - **Build:** Maven on Temurin 25. The Spring Boot jar is split into layers, so a code-only change
   rebuilds a small layer.
 - **Runtime:** Temurin 25 JRE on Alpine, running as an unprivileged user.
-- **Bundled data:** the `DATA_DIR` build arg (default `sample-data`) is copied to `/app/data`.
+- **Bundled data:** the `DATA_DIR` build arg is copied to `/app/data`. The default, `data`, is the
+  real WNBA dataset ([backend/data/](../backend/data/)); `--build-arg DATA_DIR=sample-data` builds
+  the fictional one.
 - **Tuned for small hosts** (512 MB, fractional CPU): heap capped at 75% of the container, Serial GC,
   C1-only JIT, and a **Java 25 AOT cache** recorded at build time. The cache halved startup in
   local measurements: 59 s to 29 s at 0.5 CPU, with memory down from 293 MB to 225 MB.
@@ -55,8 +59,9 @@ own directory changes.
 
 1. In the Render dashboard: **New → Blueprint**, then choose this repository. (If the Blueprint
    already exists, Render picks up the new static site from `render.yaml` on the next sync.)
-2. When prompted for `APP_CORS_ALLOWED_ORIGINS`, enter the frontend's URL, e.g.
-   `https://wnba-stats-web.onrender.com`. Without it, browsers block the frontend's API calls.
+2. `APP_CORS_ALLOWED_ORIGINS` is set in `render.yaml` to the frontend's URL,
+   `https://wnba-stats-web.onrender.com`. If Render gave the site a different URL, change it there:
+   without the right origin, browsers block the frontend's API calls.
 3. If Render gave the API a different URL than `wnba-stats-api.onrender.com`, update
    `VITE_API_BASE_URL` in `render.yaml` to match.
 4. Open the frontend URL. The API docs are at `https://<api>.onrender.com/` (it redirects to
