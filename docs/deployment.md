@@ -53,18 +53,25 @@ file. In development the variable is unset and Vite proxies `/api` to `localhost
 
 ## Render (Blueprint)
 
-[render.yaml](../render.yaml) defines a free Postgres database, the API as a Docker web service,
-and the frontend as a static site. Each deploys from `main` only after CI passes, and only when its
-own directory changes.
+[render.yaml](../render.yaml) defines the API as a Docker web service and the frontend as a static
+site. Each deploys from `main` only after CI passes, and only when its own directory changes. The
+database is Postgres on [Neon](https://neon.com)'s free plan, outside the Blueprint.
 
-1. In the Render dashboard: **New → Blueprint**, then choose this repository. (If the Blueprint
-   already exists, Render picks up the new static site from `render.yaml` on the next sync.)
-2. `APP_CORS_ALLOWED_ORIGINS` is set in `render.yaml` to the frontend's URL,
+1. In Neon, create a project (Postgres 17, a region near Render's Oregon services, e.g. AWS
+   us-west-2). On the dashboard, choose **Connect**, turn **Connection pooling off**, and copy the
+   connection string. Use the direct one: Flyway migrations need a direct connection, and the API
+   pools its own connections. It looks like
+   `postgresql://neondb_owner:...@ep-....us-west-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require`.
+2. In the Render dashboard: **New → Blueprint**, then choose this repository. When it's created,
+   open the API service's **Environment** and set `DATABASE_URL` to the Neon string. It's a
+   secret, so it's not in `render.yaml`. The app translates it to JDBC, including
+   `channel_binding` → `channelBinding`.
+3. `APP_CORS_ALLOWED_ORIGINS` is set in `render.yaml` to the frontend's URL,
    `https://wnba-stats-web.onrender.com`. If Render gave the site a different URL, change it there:
    without the right origin, browsers block the frontend's API calls.
-3. If Render gave the API a different URL than `wnba-stats-api.onrender.com`, update
+4. If Render gave the API a different URL than `wnba-stats-api.onrender.com`, update
    `VITE_API_BASE_URL` in `render.yaml` to match.
-4. Open the frontend URL. The API docs are at `https://<api>.onrender.com/` (it redirects to
+5. Open the frontend URL. The API docs are at `https://<api>.onrender.com/` (it redirects to
    Swagger UI).
 
 ### Free-tier limits
@@ -75,14 +82,12 @@ From [Render's docs](https://render.com/docs/free):
   start. Free instances get 0.1 CPU, and a JVM is CPU-hungry at startup, so a cold start takes
   minutes rather than seconds (see the measurements below). The frontend shows a "waking up the
   API" notice for this. Any paid instance (0.5 CPU and up) starts in under 30 seconds.
-- **Free Postgres expires 30 days after creation**, and Render deletes it 14 days after that.
-  There's also only one free database per workspace. For a long-lived free demo, use an external
-  free Postgres such as Neon:
-  1. Create the database there and copy its connection string.
-  2. Remove the `databases:` entry and the `fromDatabase` reference from `render.yaml`.
-  3. Set `DATABASE_URL` on the service to that connection string (keep `?sslmode=require`).
-
-  Because the API re-imports its bundled data, moving databases loses nothing.
+- **Why Neon rather than Render Postgres:** Render's free database expires 30 days after creation
+  and is deleted 14 days later. Neon's free plan doesn't expire. Its compute scales to zero after
+  5 minutes idle and wakes in well under a second, which is negligible next to the API's own cold
+  start. The dataset is a few MB, far below the free plan's 1 GB.
+- **Moving databases loses nothing:** the API migrates and re-imports its bundled data into
+  whatever `DATABASE_URL` points at.
 
 ### Startup measurements
 

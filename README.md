@@ -72,7 +72,7 @@ More detail: [architecture](docs/architecture.md) · [decision records](docs/adr
 | Backend | Java 25, Spring Boot 4, Spring Data JPA (Hibernate 7), Flyway, PostgreSQL 17 |
 | Frontend | React 19, TypeScript, Vite, React Router, TanStack Query and Table, Recharts, Tailwind CSS |
 | Testing | JUnit 5, Testcontainers, ArchUnit, Vitest, React Testing Library, MSW, Playwright, axe |
-| Infra | Docker, GitHub Actions, Render |
+| Infra | Docker, GitHub Actions, Render, Neon (Postgres) |
 
 ## Quality
 
@@ -154,8 +154,8 @@ docs/                 Architecture, decisions, data format, deployment, adding a
 ## Deployment
 
 The API ships as one Docker image that needs only a `DATABASE_URL`; it migrates its schema and
-imports its bundled data on startup. The frontend is a static build on Render's CDN. Both deploy
-from a [Render Blueprint](render.yaml) after CI passes. See [docs/deployment.md](docs/deployment.md).
+imports its bundled data on startup. The frontend is a static build on Render's CDN, and the
+database is Postgres on Neon. Both apps deploy from a [Render Blueprint](render.yaml) after CI passes. See [docs/deployment.md](docs/deployment.md).
 
 ## License
 

@@ -1,23 +1,16 @@
 # Render Blueprint: https://render.com/docs/blueprint-spec
 # Deploy: Render dashboard -> New -> Blueprint -> pick this repository.
 #
+# Database: Postgres on Neon (free plan, no expiry), not defined here. Set the API service's
+# DATABASE_URL in the Render dashboard to Neon's *direct* connection string (not the -pooler one),
+#   postgresql://user:password@ep-....neon.tech/neondb?sslmode=require&channel_binding=require
+# It's a secret, so it stays out of this file. The API migrates the schema and imports its bundled
+# data on startup, so a new, empty database fills itself.
+#
 # Free-tier notes (https://render.com/docs/free):
 #   - The free web service sleeps after 15 minutes idle; the next request wakes it (cold start).
 #     The frontend shows a "waking up" notice and retries while that happens.
-#   - The free Postgres database EXPIRES 30 days after creation and is deleted 14 days later.
-#     For a long-lived demo, use an external free Postgres (e.g. Neon): delete the `databases`
-#     entry and the fromDatabase reference below, and set DATABASE_URL on the service instead.
-#     The app accepts any postgres:// URL (query options like sslmode=require are kept).
-#   - The API re-imports its bundled data on startup, so a fresh database fills itself.
 #   - Static sites are free and never sleep.
-
-databases:
-  - name: wnba-stats-db
-    plan: free
-    region: oregon
-    databaseName: wnba
-    user: wnba
-    postgresMajorVersion: "17"
 
 services:
   - type: web
@@ -35,10 +28,7 @@ services:
       paths:
         - backend/**
     envVars:
-      - key: DATABASE_URL
-        fromDatabase:
-          name: wnba-stats-db
-          property: connectionString
+      # DATABASE_URL is set in the dashboard (see the note at the top).
       # The frontend's public URL (comma-separate several). Browsers block its API calls without it.
       - key: APP_CORS_ALLOWED_ORIGINS
         value: https://wnba-stats-web.onrender.com

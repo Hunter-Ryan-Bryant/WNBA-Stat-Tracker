@@ -31,6 +31,18 @@ class DatabaseUrlEnvironmentPostProcessorTest {
     }
 
     @Test
+    void renamesLibpqParametersTheJdbcDriverSpellsDifferently() {
+        // A Neon connection string, as copied from its console.
+        assertThat(DatabaseUrlEnvironmentPostProcessor.toDatasourceProperties(
+                "postgresql://neondb_owner:npg_secret@ep-cool-name-a1b2c3d4.us-east-2.aws.neon.tech/neondb"
+                        + "?sslmode=require&channel_binding=require"))
+                .containsEntry("spring.datasource.url", "jdbc:postgresql://ep-cool-name-a1b2c3d4.us-east-2.aws.neon.tech"
+                        + "/neondb?sslmode=require&channelBinding=require")
+                .containsEntry("spring.datasource.username", "neondb_owner")
+                .containsEntry("spring.datasource.password", "npg_secret");
+    }
+
+    @Test
     void rejectsOtherSchemesAndIncompleteUrlsWithoutLeakingSecrets() {
         assertThatThrownBy(() -> DatabaseUrlEnvironmentPostProcessor.toDatasourceProperties("mysql://u:hunter2@h/db"))
                 .hasMessageContaining("postgres://").hasMessageNotContaining("hunter2");
