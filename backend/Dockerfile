@@ -42,7 +42,11 @@ ENV SPRING_PROFILES_ACTIVE=prod \
 # Java 25 AOT cache (JEP 514/515): a training run that starts the Spring context and exits,
 # recording loaded and linked classes so real starts skip that work. No database is needed:
 # Flyway, the import and JDBC metadata lookups are switched off for the training run only.
-RUN java -XX:AOTCacheOutput=/app/app.aot \
+# The JVM only uses the cache if the run's settings match the training run's. MaxRAM sizes the
+# training JVM like the 512 MB production container whatever machine builds the image: on a big
+# build machine the heap would exceed 32 GB, turning off compressed pointers and making the cache
+# unusable at runtime.
+RUN java -XX:MaxRAM=512m -XX:AOTCacheOutput=/app/app.aot \
       -Dspring.context.exit=onRefresh \
       -Dspring.datasource.url=jdbc:postgresql://localhost:5432/aot-training \
       -Dspring.flyway.enabled=false \

@@ -110,6 +110,10 @@ jobs:
           curl -sf localhost:8080/actuator/health | grep -q '"UP"'
           curl -sf "localhost:8080/api/v1/leagues/wnba/stats/players?size=1" | grep -q '"rank":1'
           curl -sf localhost:8080/v3/api-docs | grep -q '"openapi"'
+          # The startup cache must load; if the JVM rejects it, startup is much slower.
+          if docker logs api 2>&1 | grep -E "\[aot\].*(Unable|error)"; then
+            echo "The AOT cache was rejected"; exit 1
+          fi
           echo "Smoke test passed"
 
       - name: Container logs
