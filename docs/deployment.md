@@ -102,10 +102,13 @@ near-instant cold starts on the free tier, the next step would be a GraalVM nati
 
 ## CI
 
-[.github/workflows/ci.yml](../.github/workflows/ci.yml) runs three jobs:
+[.github/workflows/ci.yml](../.github/workflows/ci.yml) runs four jobs:
 
 - **backend:** `mvnw verify` (unit and Testcontainers tests, ArchUnit, OpenAPI contract, coverage).
 - **frontend:** regenerates the API types and fails on drift, then lint, format check, typecheck,
   tests and a production build.
 - **docker:** builds the image and smoke-tests it like production: the `prod` profile,
   `DATABASE_URL` only, a 512 MB limit, a healthy check, and real data served.
+- **e2e:** runs the production image with the sample data mounted, then Playwright drives the
+  production frontend build against it: user journeys plus an axe accessibility scan of every page
+  in light and dark mode.

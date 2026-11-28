@@ -1,56 +1,129 @@
 # WNBA Stats
 
-A full-stack sports statistics platform, launching with the WNBA. Browse player
-and team stats, sortable leaderboards, league standings, and side-by-side
-player comparisons.
+[![CI](https://github.com/Hunter-Ryan-Bryant/WNBA-Stat-Tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/Hunter-Ryan-Bryant/WNBA-Stat-Tracker/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-The core is league- and sport-agnostic: each sport plugs in as a module, so more
-leagues (including other sports) can be added without rewriting the core.
+A full-stack sports statistics site for the WNBA, 2022–2026: sortable leaderboards, player
+profiles with season-by-season trends, teams and standings, and side-by-side player comparisons.
 
-> **Status:** all v1 features are built: player stats and profiles, leaderboards, teams and
-> standings, and player comparison. The API is live at
-> [wnba-stats-api.onrender.com](https://wnba-stats-api.onrender.com) (interactive docs), and the web
-> app deploys alongside it. It currently serves a fictional sample dataset; real data comes next.
+**Live site: [wnba-stats-web.onrender.com](https://wnba-stats-web.onrender.com)** · API docs:
+[wnba-stats-api.onrender.com](https://wnba-stats-api.onrender.com)
+
+> The demo runs on free hosting that sleeps when idle. The first visit after a quiet spell
+> wakes the API, which takes a couple of minutes; the site says so while it waits.
+
+![Home page: league leaders for the 2026 season](docs/images/home.png)
+
+| Player stats | Player profile | Compare players | Team (dark mode) |
+|---|---|---|---|
+| ![Sortable stats table](docs/images/stats.png) | ![Player profile with trend chart](docs/images/player.png) | ![Three players compared over their careers](docs/images/compare.png) | ![Team page in dark mode](docs/images/team-dark.png) |
+
+## Features
+
+- **Leaderboards and a full stats table:** sort by any stat (per-game averages, totals,
+  shooting percentages, true shooting), filter by season, team and position, switch to career
+  numbers, and apply qualifying minimums. All filtering, sorting and paging happens in SQL.
+- **Player profiles:** bio, every season with per-team splits for traded players, a career line
+  labelled with the seasons it covers, and a trend chart for any stat.
+- **Teams and standings:** records, standings placement, rosters with stats, and win percentage
+  across seasons.
+- **Compare:** two to four players for one season or their careers, with the best value in each
+  row marked (and "lower is better" respected for stats like turnovers).
+- **Shareable views:** every filter, sort and page lives in the URL.
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph data [Data pipeline]
+    src[(wehoop / ESPN<br/>box scores)] --> conv[tools/convert<br/>wehoop.mjs]
+    conv --> csv[(canonical CSV<br/>backend/data)]
+  end
+  subgraph api [API: Spring Boot]
+    imp[Importer<br/>validate, then write] --> core[Core<br/>leagues · seasons · teams · players · stints]
+    core <--> spi{{SportModule SPI}}
+    spi --- bb[Basketball module]
+    rest[REST API /api/v1<br/>OpenAPI contract] --> core
+  end
+  csv --> imp
+  core --> pg[(PostgreSQL<br/>totals + derived-stat views)]
+  web[React SPA<br/>static site] -->|typed client| rest
+```
+
+- **One canonical data format.** A converter turns the source's per-game box scores into season
+  stints in a documented CSV format; the API imports it on startup, validating everything before
+  writing anything. Nothing in the app depends on one provider's column names.
+- **Sports are plug-ins.** The core knows nothing about basketball. Each sport implements one
+  interface and describes its stats with metadata (`/stats/fields`); the API and the frontend
+  render any sport from that. A test registers a made-up second sport to prove it.
+- **Derived stats live in the database.** Only box-score totals are stored. Postgres views compute
+  averages and percentages, so sorting on PPG or TS% is correct across pages, and a traded
+  player's season is always the sum of their stints.
+- **Typed end to end.** The API's OpenAPI contract is committed and checked by a test; the
+  frontend's TypeScript client is generated from it, and CI fails if they drift.
+
+More detail: [architecture](docs/architecture.md) · [decision records](docs/adr/) ·
+[data format](docs/data-format.md) · [adding a league or sport](docs/adding-a-league.md).
 
 ## Tech stack
 
-| Layer    | Tech |
-|----------|------|
-| Backend  | Java 25, Spring Boot 4, Spring Data JPA, Flyway, PostgreSQL |
-| Frontend | React, TypeScript, Vite, TanStack Query/Table, Recharts, Tailwind CSS |
-| Testing  | JUnit 5, Testcontainers, ArchUnit, Vitest, React Testing Library, Playwright |
-| Infra    | Docker, GitHub Actions, Render |
+| Layer | Tech |
+|-------|------|
+| Backend | Java 25, Spring Boot 4, Spring Data JPA (Hibernate 7), Flyway, PostgreSQL 17 |
+| Frontend | React 19, TypeScript, Vite, React Router, TanStack Query and Table, Recharts, Tailwind CSS |
+| Testing | JUnit 5, Testcontainers, ArchUnit, Vitest, React Testing Library, MSW, Playwright, axe |
+| Infra | Docker, GitHub Actions, Render |
 
-## Repository layout
+## Quality
 
-```
-backend/              Spring Boot REST API
-backend/sample-data/  Fictional dataset used in development and tests
-frontend/             React single-page app
-docs/                 Data format, architecture notes, ADRs
-tools/                Data tooling (sample-data generator)
-```
+- **Backend:** 108 tests, including integration tests against real Postgres (Testcontainers),
+  architecture rules (ArchUnit), and a contract test on the OpenAPI spec.
+- **Frontend:** 63 unit and component tests, with the API mocked at the network level.
+- **End to end:** Playwright drives the production build against the production Docker image,
+  covering the main journeys plus an automated WCAG 2.1 AA scan (axe) of every page in light
+  and dark mode.
+- **Lighthouse:** 100 for accessibility, best practices and SEO on every page; performance 100
+  on desktop and 92–98 on mobile.
+- **CI** runs all of it on every push, then smoke-tests the production image under the hosting
+  plan's memory limit. Render deploys only after CI passes.
 
 ## Data
 
-All data is loaded from CSV files in one canonical format, documented in
-[docs/data-format.md](docs/data-format.md). The importer validates every file first and reports
-each problem with file, line and column. It then replaces each season in a single
-transaction, and skips seasons whose files haven't changed.
+Stats are ESPN box scores published by the [wehoop project](https://github.com/sportsdataverse/wehoop-wnba-data)
+under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The converter
+([tools/convert](tools/convert/)) sums them into season totals, excludes games that don't count
+(the Commissioner's Cup final and the All-Star game), and cross-checks the result, for example
+that every team's player points add up to its score. The site credits the source in its footer.
 
-Development uses a **fictional** sample dataset ([backend/sample-data/](backend/sample-data/)),
-generated by `node tools/sample-data/generate.mjs`. It covers traded players, a missed season,
-an expansion team, and a second league that shares a player.
+Development and tests use a separate, fictional dataset ([backend/sample-data](backend/sample-data/))
+with deliberate edge cases: a traded player, a missed season, an expansion team, and a second
+league sharing a player.
+
+## Running locally
+
+Prerequisites: JDK 25+, Node 24+, and Docker.
+
+```bash
+cd backend && ./mvnw spring-boot:run      # starts Postgres in Docker, imports the sample data, serves :8080
+cd frontend && npm install && npm run dev # http://localhost:5173 (proxies /api to :8080)
+```
+
+To run on the real dataset instead: `APP_IMPORT_LOCATION=file:./data/ ./mvnw spring-boot:run`.
+
+```bash
+cd backend && ./mvnw verify               # backend tests, architecture rules, coverage
+cd frontend && npm test                   # unit and component tests
+cd frontend && npm run e2e                # end-to-end + accessibility (needs the API on :8080)
+```
 
 ## API
 
-A read-only REST API under `/api/v1`. Interactive docs are at `/swagger-ui.html`, and the
-contract is committed as [api/openapi.json](api/openapi.json). A test fails if the code and the
-committed contract drift apart.
+A read-only REST API under `/api/v1`. Interactive docs are at `/swagger-ui.html`, and the contract
+is committed as [api/openapi.json](api/openapi.json).
 
 | Endpoint | What it returns |
 |----------|-----------------|
-| `GET /leagues`, `/leagues/{league}`, `/leagues/{league}/seasons` | Leagues, their sport, and data coverage |
+| `GET /leagues`, `/leagues/{league}`, `/leagues/{league}/seasons` | Leagues, their sport, coverage and data attribution |
 | `GET /leagues/{league}/stats/players` | Ranked, filterable, paginated stat lines (season or career) |
 | `GET /leagues/{league}/stats/leaders` | Top players for several stats at once |
 | `GET /leagues/{league}/stats/fields` | Metadata for every stat the league's sport exposes |
@@ -60,87 +133,30 @@ committed contract drift apart.
 | `GET /players`, `/players/{slug}`, `/players/{slug}/trend` | Global player search, profiles, chart data |
 
 ```bash
-curl "localhost:8080/api/v1/leagues/wnba/stats/players?sort=ts_pct&size=10"
+curl "https://wnba-stats-api.onrender.com/api/v1/leagues/wnba/stats/players?sort=ts_pct&size=5"
 ```
 
-Some design notes:
+Errors follow RFC 9457 (problem details) with per-parameter messages; responses carry ETags and
+short cache headers.
 
-- **Derived stats live in the database.** Only box-score totals are stored. Postgres views
-  compute per-game averages, shooting percentages and TS%, so sorting and pagination happen in
-  SQL. A traded player's season is the sum of their stints, and career percentages come from
-  summed makes and attempts.
-- **Sports are plug-ins.** The core (leagues, seasons, teams, global players, stints, API) knows
-  nothing about basketball. Each sport implements one interface and sends its stats as
-  `{key: value}` maps described by `/stats/fields`. A test registers a made-up second sport and
-  checks that every endpoint serves it.
-- **Errors follow RFC 9457** (problem details), with per-parameter `errors` for bad input.
-  Responses carry ETags and short cache headers.
+## Repository layout
 
-## Frontend
-
-A React single-page app (TypeScript, Vite, TanStack Query and Table, Recharts, Tailwind CSS).
-
-- **Typed against the contract.** `npm run gen:api` generates TypeScript types from
-  [api/openapi.json](api/openapi.json), and requests go through a typed client
-  (`openapi-fetch`). CI regenerates the types and fails if they're out of date, so an API change
-  can't silently break the UI.
-- **Driven by field metadata, not by sport.** Tables, leader cards, standings and charts read
-  labels, formats and columns from `/stats/fields`. The only basketball-specific code is a short
-  list of column presets in `src/sports/`; a test renders the stat table for a made-up sport.
-- **State lives in the URL.** Season, filters, sort column and page are search parameters, so
-  every view can be shared and the back button works. Sorting and paging happen on the server.
-- **Built for a sleeping API.** The free host sleeps when idle. Requests retry with backoff for
-  network errors and 5xx (never for 4xx), and a banner explains the wait during a cold start.
-- **Charts only where they help.** Trend lines for players, teams and comparisons, each with an
-  exact-value table alongside. Series colours were checked for colour-vision deficiency in light
-  and dark mode, and charting code loads only on the pages that use it.
-- **Tested with Vitest, React Testing Library and MSW**, which mocks the API at the network level.
-  Tests render the real route tree.
-
-## Running locally
-
-**Prerequisites:** JDK 25+ and Docker (Docker Desktop on Windows/macOS).
-
-```bash
-cd backend
-./mvnw spring-boot:run    # starts Postgres from compose.yaml, imports the sample data, serves on :8080
-curl localhost:8080/actuator/health
 ```
-
-```bash
-cd backend
-./mvnw verify             # unit + Testcontainers integration tests, ArchUnit rules, coverage report
-./mvnw spring-boot:test-run   # run the API against a throwaway Testcontainers database
-```
-
-The dev database keeps running between restarts; stop it with `docker compose down`
-from the repo root (add `-v` to wipe its data).
-
-With the API running, start the frontend (Node 24+):
-
-```bash
-cd frontend
-npm install
-npm run dev               # http://localhost:5173, proxying /api to localhost:8080
-```
-
-```bash
-npm test                  # Vitest + React Testing Library + MSW
-npm run lint && npm run typecheck
-npm run gen:api           # regenerate src/api/schema.ts after changing the API
+backend/              Spring Boot API (Java), Flyway migrations, Dockerfile
+backend/data/         Real WNBA dataset (generated by tools/convert)
+backend/sample-data/  Fictional dataset for development and tests
+frontend/             React single-page app, unit tests and Playwright e2e tests
+api/openapi.json      The committed API contract
+tools/                Data converter (wehoop) and sample-data generator
+docs/                 Architecture, decisions, data format, deployment, adding a league
 ```
 
 ## Deployment
 
-The API ships as a single Docker image that needs only a `DATABASE_URL`. It migrates its
-schema and imports its bundled data on startup. A [Render Blueprint](render.yaml) deploys it
-after CI passes, and CI smoke-tests the production image on every push. See
-[docs/deployment.md](docs/deployment.md) for configuration, free-tier caveats and startup tuning.
-
-The frontend is a static build served by Render's CDN from the same Blueprint. It calls the API
-at the URL baked in at build time (`VITE_API_BASE_URL`), and the API allows that origin through
-`APP_CORS_ALLOWED_ORIGINS`.
+The API ships as one Docker image that needs only a `DATABASE_URL`; it migrates its schema and
+imports its bundled data on startup. The frontend is a static build on Render's CDN. Both deploy
+from a [Render Blueprint](render.yaml) after CI passes. See [docs/deployment.md](docs/deployment.md).
 
 ## License
 
-[MIT](LICENSE)
+Code: [MIT](LICENSE). Data in `backend/data`: CC BY 4.0, from ESPN via the wehoop project.
