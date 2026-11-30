@@ -22,8 +22,10 @@ flowchart TB
 
 - **Frontend:** a static single-page app. It knows the API only through the TypeScript client
   generated from `api/openapi.json`.
-- **API:** one Spring Boot service. On startup it runs Flyway migrations, imports the CSV dataset
-  baked into its image (skipping unchanged seasons by checksum), then serves a read-only REST API.
+- **API:** one Spring Boot service, shipped as a GraalVM native executable so it starts in seconds
+  on a small host (development and tests use the JVM). On startup it runs Flyway migrations,
+  imports the CSV dataset baked into its image (skipping unchanged seasons by checksum), then
+  serves a read-only REST API.
 - **Database:** PostgreSQL. Tables hold facts (leagues, seasons, teams, players, stints, box-score
   totals); views hold everything derived from them.
 

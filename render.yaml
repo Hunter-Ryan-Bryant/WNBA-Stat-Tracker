@@ -19,7 +19,9 @@ services:
     plan: free
     region: oregon
     rootDir: backend
-    dockerfilePath: ./Dockerfile
+    # CI compiles the native image and publishes it to ghcr.io; Render only pulls it. The native
+    # compile needs more memory than Render's free builder has. See backend/Dockerfile.render.
+    dockerfilePath: ./Dockerfile.render
     dockerContext: .
     healthCheckPath: /actuator/health
     # Deploy main only after GitHub Actions CI passes.

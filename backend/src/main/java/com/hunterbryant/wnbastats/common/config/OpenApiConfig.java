@@ -10,15 +10,49 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
 import org.springdoc.core.customizers.OpenApiCustomizer;
+import org.springframework.aot.hint.MemberCategory;
+import org.springframework.aot.hint.RuntimeHints;
+import org.springframework.aot.hint.RuntimeHintsRegistrar;
+import org.springframework.aot.hint.TypeReference;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.ImportRuntimeHints;
 
 /**
  * API metadata for the generated OpenAPI document. The server URL is relative so the committed
  * spec ({@code api/openapi.json}) is identical wherever it is generated.
  */
 @Configuration
+@ImportRuntimeHints(OpenApiConfig.NativeHints.class)
 class OpenApiConfig {
+
+    /**
+     * Native image only. springdoc builds its OpenAPI 3.1 JSON with mappers that use its own Jackson
+     * mixins: {@code SchemaTypeMixin} (whose {@code TypeSetDeserializer} reads a schema's
+     * {@code "type": "string"} into swagger's type set) and the {@code Sorted*Mixin}s behind
+     * {@code writer-with-order-by-keys}. Jackson finds them by reflection, which a native image only
+     * allows for registered classes. Without these hints, array parameters' item schemas fail to copy
+     * and come out with a non-standard {@code types} field, so the spec drifts from api/openapi.json.
+     */
+    static class NativeHints implements RuntimeHintsRegistrar {
+
+        static final List<String> JACKSON_TYPES = List.of(
+                "org.springdoc.core.mixins.SchemaTypeMixin",
+                "org.springdoc.core.mixins.SortedOpenAPIMixin",
+                "org.springdoc.core.mixins.SortedOpenAPIMixin31",
+                "org.springdoc.core.mixins.SortedSchemaMixin",
+                "org.springdoc.core.mixins.SortedSchemaMixin31",
+                "org.springdoc.core.deserializers.TypeSetDeserializer");
+
+        @Override
+        public void registerHints(RuntimeHints hints, ClassLoader classLoader) {
+            for (String type : JACKSON_TYPES) {
+                hints.reflection().registerType(TypeReference.of(type),
+                        MemberCategory.INVOKE_DECLARED_CONSTRUCTORS, MemberCategory.INVOKE_DECLARED_METHODS,
+                        MemberCategory.ACCESS_DECLARED_FIELDS);
+            }
+        }
+    }
 
     @Bean
     OpenAPI wnbaStatsOpenApi() {

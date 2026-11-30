@@ -10,3 +10,4 @@ Short records of the decisions that shape this project: the context, what was de
 - [6. Postgres everywhere, and no Lombok](0006-postgres-everywhere-no-lombok.md)
 - [7. A committed OpenAPI contract and a generated TypeScript client](0007-openapi-first-typed-client.md)
 - [8. ESPN data via the wehoop project as the data source](0008-wehoop-espn-as-data-source.md)
+- [9. Ship the API as a GraalVM native image, built by CI](0009-native-image.md)

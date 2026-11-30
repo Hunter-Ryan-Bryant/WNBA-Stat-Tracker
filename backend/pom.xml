@@ -132,6 +132,22 @@
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
 
+			<!-- Build-time bytecode enhancement of the JPA entities, so lazy associations work without
+			     proxy classes generated at runtime, which a native image can't do. Applied to every
+			     build, so the tests run against the same entity classes that ship. -->
+			<plugin>
+				<groupId>org.hibernate.orm</groupId>
+				<artifactId>hibernate-maven-plugin</artifactId>
+				<version>${hibernate.version}</version>
+				<executions>
+					<execution>
+						<goals>
+							<goal>enhance</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
 			<!-- Exposes ${org.mockito:mockito-core:jar} so Mockito can be attached as a proper agent
 			     (dynamic self-attach is deprecated on modern JDKs). -->
 			<plugin>
@@ -184,5 +200,45 @@
 			</plugin>
 		</plugins>
 	</build>
+
+	<profiles>
+		<!-- Native executable (production image): `./mvnw -Pnative native:compile`. Extends the
+		     `native` profile that spring-boot-starter-parent declares. -->
+		<profile>
+			<id>native</id>
+			<build>
+				<plugins>
+					<plugin>
+						<groupId>org.springframework.boot</groupId>
+						<artifactId>spring-boot-maven-plugin</artifactId>
+						<executions>
+							<execution>
+								<id>process-aot</id>
+								<configuration>
+									<!-- Profiles and @ConditionalOnProperty are fixed at build time in a
+									     native image, so process it exactly as production runs. -->
+									<profiles>
+										<profile>prod</profile>
+									</profiles>
+								</configuration>
+							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<groupId>org.graalvm.buildtools</groupId>
+						<artifactId>native-maven-plugin</artifactId>
+						<configuration>
+							<imageName>wnba-stats</imageName>
+							<buildArgs>
+								<!-- Run on any x86-64 CPU: the default targets newer CPUs (x86-64-v3),
+								     and the host's CPU model isn't known in advance. -->
+								<buildArg>-march=compatibility</buildArg>
+							</buildArgs>
+						</configuration>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 
 </project>

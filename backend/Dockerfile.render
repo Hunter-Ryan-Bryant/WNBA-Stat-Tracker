@@ -1,0 +1,10 @@
+# syntax=docker/dockerfile:1
+#
+# What Render builds. The API image is compiled by CI (the native compile needs more memory than
+# Render's free builder has) and published to GitHub Container Registry, tagged with the commit SHA.
+# Render deploys a commit only after CI passes, so the image for it already exists; this file just
+# starts from it. RENDER_GIT_COMMIT is set by Render. If it were missing, the tag would be empty and
+# the build would fail rather than deploy an old image (a mutable tag like `latest` could come from
+# Render's image cache, stale).
+ARG RENDER_GIT_COMMIT
+FROM ghcr.io/hunter-ryan-bryant/wnba-stat-tracker/api:${RENDER_GIT_COMMIT}

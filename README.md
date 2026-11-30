@@ -10,7 +10,7 @@ profiles with season-by-season trends, teams and standings, and side-by-side pla
 [wnba-stats-api.onrender.com](https://wnba-stats-api.onrender.com)
 
 > The demo runs on free hosting that sleeps when idle. The first visit after a quiet spell
-> wakes the API, which takes a couple of minutes; the site says so while it waits.
+> wakes the API, which takes about a minute; the site says so while it waits.
 
 ![Home page: league leaders for the 2026 season](docs/images/home.png)
 
@@ -69,7 +69,7 @@ More detail: [architecture](docs/architecture.md) · [decision records](docs/adr
 
 | Layer | Tech |
 |-------|------|
-| Backend | Java 25, Spring Boot 4, Spring Data JPA (Hibernate 7), Flyway, PostgreSQL 17 |
+| Backend | Java 25, Spring Boot 4, Spring Data JPA (Hibernate 7), Flyway, PostgreSQL 17, GraalVM native image |
 | Frontend | React 19, TypeScript, Vite, React Router, TanStack Query and Table, Recharts, Tailwind CSS |
 | Testing | JUnit 5, Testcontainers, ArchUnit, Vitest, React Testing Library, MSW, Playwright, axe |
 | Infra | Docker, GitHub Actions, Render, Neon (Postgres) |
@@ -84,8 +84,10 @@ More detail: [architecture](docs/architecture.md) · [decision records](docs/adr
   and dark mode.
 - **Lighthouse:** 100 for accessibility, best practices and SEO on every page; performance 100
   on desktop and 92–98 on mobile.
-- **CI** runs all of it on every push, then smoke-tests the production image under the hosting
-  plan's memory limit. Render deploys only after CI passes.
+- **Fast cold starts:** the API ships as a GraalVM native executable that starts in about 12 s on the
+  free tier's 0.1 CPU, where the JVM took about 3 minutes, using about half the memory.
+- **CI** runs all of it on every push, builds and smoke-tests the native image under the hosting
+  plan's memory limit, and publishes it; Render deploys that exact image only after CI passes.
 
 ## Data
 
@@ -161,8 +163,8 @@ docs/                 Architecture, decisions, data format, deployment, adding a
 
 ## Deployment
 
-The API ships as one Docker image that needs only a `DATABASE_URL`; it migrates its schema and
-imports its bundled data on startup. The frontend is a static build on Render's CDN, and the
+The API ships as one Docker image (a GraalVM native executable, built by CI) that needs only a
+`DATABASE_URL`; it migrates its schema and imports its bundled data on startup. The frontend is a static build on Render's CDN, and the
 database is Postgres on Neon. Both apps deploy from a [Render Blueprint](render.yaml) after CI passes. See [docs/deployment.md](docs/deployment.md).
 
 ## License
