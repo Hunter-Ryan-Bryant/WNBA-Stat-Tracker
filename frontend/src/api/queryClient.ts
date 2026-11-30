@@ -2,7 +2,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { ApiError } from './client';
 
 /**
- * Retry policy: the hosted API sleeps when idle and takes about a minute to wake up, during which
+ * Retry policy: the hosted API sleeps when idle and takes about 15 seconds to wake up, during which
  * requests fail or time out. Keep retrying those (network errors and 5xx) with backoff for roughly
  * three minutes, a wide margin, but never retry a 4xx: it won't change.
  */

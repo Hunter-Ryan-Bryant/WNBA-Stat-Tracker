@@ -10,7 +10,7 @@ profiles with season-by-season trends, teams and standings, and side-by-side pla
 [wnba-stats-api.onrender.com](https://wnba-stats-api.onrender.com)
 
 > The demo runs on free hosting that sleeps when idle. The first visit after a quiet spell
-> wakes the API, which takes about a minute; the site says so while it waits.
+> wakes the API, which takes about 15 seconds; the site says so while it waits.
 
 ![Home page: league leaders for the 2026 season](docs/images/home.png)
 
@@ -84,8 +84,8 @@ More detail: [architecture](docs/architecture.md) · [decision records](docs/adr
   and dark mode.
 - **Lighthouse:** 100 for accessibility, best practices and SEO on every page; performance 100
   on desktop and 92–98 on mobile.
-- **Fast cold starts:** the API ships as a GraalVM native executable that starts in about 12 s on the
-  free tier's 0.1 CPU, where the JVM took about 3 minutes, using about half the memory.
+- **Fast cold starts:** the API ships as a GraalVM native executable. A visit that wakes the sleeping free-tier
+  service gets data in about 13 s in production, where the JVM image took over 3 minutes.
 - **CI** runs all of it on every push, builds and smoke-tests the native image under the hosting
   plan's memory limit, and publishes it; Render deploys that exact image only after CI passes.
 

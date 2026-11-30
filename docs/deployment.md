@@ -92,8 +92,8 @@ database is Postgres on [Neon](https://neon.com)'s free plan, outside the Bluepr
 From [Render's docs](https://render.com/docs/free):
 
 - **The web service sleeps after 15 minutes without traffic.** The next request triggers a cold
-  start: Render starts the container (about a minute, per its docs), then the native API starts in
-  about 12 seconds at 0.1 CPU (see the measurements below). The frontend shows a "waking up the
+  start: Render starts the container and the native API starts. Measured end to end in production,
+  the first request gets data in about 13 seconds (see the measurements below). The frontend shows a "waking up the
   API" notice meanwhile.
 - **Why Neon rather than Render Postgres:** Render's free database expires 30 days after creation
   and is deleted 14 days later. Neon's free plan doesn't expire. Its compute scales to zero after
@@ -113,9 +113,11 @@ start to a healthy `/actuator/health`:
 | **GraalVM native image** | **11.9 s** | **26.5 s** | **~105–120 MB** |
 
 On the JVM, almost all of that time went to the JVM itself at 0.1 CPU; lazy initialisation made
-no difference. A visitor waking the free service also waits for Render to start the container,
-which Render documents as "about one minute", so a cold visit now takes about a minute in total
-instead of about four. If the image ever has to go back to the JVM, `git log -- backend/Dockerfile`
+no difference.
+
+**In production**, after 18 minutes idle (the service sleeps after 15), the first request returned
+data in **12.7 s**, including Render starting the container; the next request took 0.4 s. With
+the JVM image the same wake-up took over 3 minutes. If the image ever has to go back to the JVM, `git log -- backend/Dockerfile`
 has the tuned JVM version.
 
 ## CI

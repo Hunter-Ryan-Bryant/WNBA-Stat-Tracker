@@ -6,7 +6,7 @@ export const SLOW_REQUEST_MS = 4000;
 
 /**
  * The demo API runs on a free host that sleeps when idle; the first request after a quiet spell
- * wakes it, which takes about a minute. Rather than an unexplained spinner, say so.
+ * wakes it, which takes about 15 seconds. Rather than an unexplained spinner, say so.
  */
 export function ApiWakeBanner() {
   const busy = useIsFetching() > 0;
@@ -25,7 +25,7 @@ function SlowNotice() {
   }
   return (
     <div role="status" className="border-b border-line bg-accent-soft px-4 py-2 text-center text-sm">
-      Waking up the stats API… The free host sleeps when idle, so the first load can take about a minute.
+      Waking up the stats API… The free host sleeps when idle, so the first load takes a few extra seconds.
     </div>
   );
 }

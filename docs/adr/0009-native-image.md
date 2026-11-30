@@ -33,7 +33,8 @@ avoids Render's cache of mutable ones, and the service, its URL and the deploy-a
 unchanged.
 
 ## Consequences
-- Cold visits wait about a minute (mostly Render starting the container) instead of about four.
+- A visit that wakes the sleeping service gets data in about 13 s (measured in production) instead
+  of over 3 minutes.
 - Backend builds in CI take longer, and native builds can't run on Windows directly (use Docker).
 - Development and the test suite stay on the JVM, so a native-only problem is caught by the CI smoke
   and end-to-end tests, which run on the exact image that ships, not by `mvnw verify`.
